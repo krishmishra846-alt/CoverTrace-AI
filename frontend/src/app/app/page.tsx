@@ -81,9 +81,19 @@ export default function RealWorkspaceDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (sb) {
+      try {
+        await sb.auth.signOut();
+      } catch {
+        // ignore network errors during sign out; clear local markers below
+      }
+    }
     localStorage.removeItem("covertrace_auth_token");
     localStorage.removeItem("covertrace_user_email");
+    localStorage.removeItem("covertrace_user_name");
+    localStorage.removeItem("covertrace_user_role");
     showToast("Signed out of Real Workspace");
     router.push("/");
   };
