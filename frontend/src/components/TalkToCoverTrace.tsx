@@ -21,6 +21,7 @@ interface VoiceMessage {
   role: "user" | "assistant";
   text: string;
   citations?: string[];
+  isError?: boolean;
 }
 
 const SPEECH_LOCALE: Record<LanguageCode, string> = {
@@ -42,43 +43,47 @@ const LABELS: Record<
     speaking: string;
     readAloud: string;
     stopSpeaking: string;
+    prompts: string[];
   }
 > = {
   en: {
     title: "Talk to CoverTrace",
     subtitle: "Your claim. Your language. Your answers.",
-    placeholder: "Ask about a deduction, clause, or missing doc…",
-    micHint: "Tap mic to speak (edit before sending)",
-    unsupported: "Browser voice input unavailable — use text input below.",
+    placeholder: "Ask anything or say hello…",
+    micHint: "Tap mic to speak or pick a quick question below",
+    unsupported: "Browser voice input unavailable — type your question below.",
     listening: "Listening…",
-    processing: "Understanding your question…",
+    processing: "Thinking with Gemini…",
     speaking: "Speaking response…",
     readAloud: "Read aloud",
     stopSpeaking: "Stop",
+    prompts: ["Why was ₹18,500 deducted?", "What documents are missing?", "Summarize my audit"],
   },
   hi: {
     title: "CoverTrace से बात करें",
     subtitle: "आपका दावा। आपकी भाषा। आपके जवाब।",
-    placeholder: "कटौती, क्लॉज़ या लापता दस्तावेज़ के बारे में पूछें…",
-    micHint: "बोलने के लिए माइक दबाएँ (भेजने से पहले बदल सकते हैं)",
+    placeholder: "कुछ भी पूछें या नमस्ते कहें…",
+    micHint: "बोलने के लिए माइक दबाएँ या नीचे से प्रश्न चुनें",
     unsupported: "ब्राउज़र वॉइस इनपुट उपलब्ध नहीं — नीचे टाइप करें।",
     listening: "सुन रहे हैं…",
-    processing: "आपका प्रश्न समझ रहे हैं…",
+    processing: "Gemini से उत्तर तैयार हो रहा है…",
     speaking: "उत्तर पढ़ा जा रहा है…",
     readAloud: "सुनें",
     stopSpeaking: "रोकें",
+    prompts: ["₹18,500 क्यों काटे गए?", "कौन से दस्तावेज़ लापता हैं?", "ऑडिट का सारांश बताएँ"],
   },
   mr: {
     title: "CoverTrace शी बोला",
     subtitle: "तुमचा दावा. तुमची भाषा. तुमची उत्तरे.",
-    placeholder: "कपात, कलम किंवा गहाळ कागदपत्रांबद्दल विचारा…",
-    micHint: "बोलण्यासाठी माइक दाबा (पाठवण्यापूर्वी बदलू शकता)",
+    placeholder: "काहीही विचारा किंवा नमस्कार म्हणा…",
+    micHint: "बोलण्यासाठी माइक दाबा किंवा खालील प्रश्न निवडा",
     unsupported: "ब्राउझर व्हॉइस इनपुट उपलब्ध नाही — खाली टाईप करा.",
     listening: "ऐकत आहे…",
-    processing: "तुमचा प्रश्न समजून घेत आहे…",
+    processing: "Gemini द्वारे उत्तर तयार होत आहे…",
     speaking: "उत्तर वाचून दाखवत आहे…",
     readAloud: "ऐका",
     stopSpeaking: "थांबा",
+    prompts: ["₹१८,५०० का कापले?", "कोणती कागदपत्रे गहाळ आहेत?", "ऑडिटचा सारांश सांगा"],
   },
 };
 
@@ -90,8 +95,10 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
   const [orbState, setOrbState] = useState<"idle" | "listening" | "processing" | "speaking" | "error">("idle");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<VoiceMessage[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const [speechSupported, setSpeechSupported] = useState(false);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
+  const inFlightRef = useRef(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -108,6 +115,12 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
       }
     };
   }, []);
+
+  // Reset conversation memory if active case switches
+  useEffect(() => {
+    setConversationId(null);
+    setMessages([]);
+  }, [caseId]);
 
   const stopSpeaking = () => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -172,15 +185,14 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
     rec.start();
   };
 
-  const handleSend = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const q = input.trim();
-    if (!q) return;
+  const sendMessageText = async (rawText: string) => {
+    const q = rawText.trim();
+    if (!q || inFlightRef.current) return;
+    inFlightRef.current = true;
     setInput("");
     setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: q }]);
     setOrbState("processing");
 
-    const targetCase = caseId || "CT-2048";
     try {
       const token =
         typeof window !== "undefined"
@@ -189,45 +201,68 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers.Authorization = `Bearer ${token}`;
 
-      const res = await fetch(`${API_BASE}/api/cases/${targetCase}/assistant/ask`, {
+      const res = await fetch(`${API_BASE}/api/assistant/chat`, {
         method: "POST",
         headers,
         credentials: "include",
-        body: JSON.stringify({ question: q, language: lang }),
+        body: JSON.stringify({
+          case_id: caseId || null,
+          conversation_id: conversationId,
+          message: q,
+          language: lang,
+        }),
       });
-      if (!res.ok) throw new Error(`Assistant unavailable (${res.status})`);
-      const data = (await res.json()) as { answer: string; citations?: string[] };
+      const data = await res.json();
+      if (!res.ok) {
+        const errMsg =
+          data?.detail?.error?.message ||
+          data?.error?.message ||
+          `Assistant unavailable (${res.status})`;
+        throw new Error(errMsg);
+      }
+      if (data.conversation_id) setConversationId(data.conversation_id);
       setMessages((prev) => [
         ...prev,
         {
-          id: `a-${Date.now()}`,
+          id: data.message?.id || `a-${Date.now()}`,
           role: "assistant",
-          text: data.answer,
-          citations: data.citations || [],
+          text: data.message?.content || "",
+          citations: data.message?.citations || [],
         },
       ]);
       setOrbState("idle");
-    } catch {
+    } catch (err) {
       setOrbState("error");
       setMessages((prev) => [
         ...prev,
         {
           id: `e-${Date.now()}`,
           role: "assistant",
-          text: "Could not reach the assistant right now. Please try again.",
+          isError: true,
+          text:
+            err instanceof Error
+              ? err.message
+              : "Assistant is temporarily unavailable. Please retry.",
         },
       ]);
+    } finally {
+      inFlightRef.current = false;
     }
+  };
+
+  const handleSend = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    sendMessageText(input);
   };
 
   return (
     <>
-      {/* Floating launcher button */}
+      {/* Tactile 3D Floating Launcher */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={l.title}
-        className="fixed bottom-20 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-[#087E78] px-4 text-xs font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#066661] md:bottom-6 md:right-6"
+        className="ct-btn-primary fixed bottom-20 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-[#087E78] px-4 text-xs font-bold text-white md:bottom-6 md:right-6"
       >
         <span className="relative flex h-3 w-3">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-40" />
@@ -245,7 +280,7 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-36 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-[#E2E9E6] bg-white shadow-2xl md:bottom-22 md:right-6"
+            className="fixed bottom-36 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-[390px] flex-col overflow-hidden rounded-2xl border border-[#E2E9E6] bg-white shadow-2xl md:bottom-22 md:right-6"
             role="dialog"
             aria-label={l.title}
           >
@@ -278,7 +313,14 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
                   <span className="h-3 w-3 rounded-full bg-white/90" />
                 </motion.div>
                 <div>
-                  <p className="text-sm font-extrabold text-[#17343B]">{l.title}</p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-sm font-extrabold text-[#17343B]">{l.title}</p>
+                    {caseId && (
+                      <span className="rounded bg-[#EAF4F2] px-1.5 py-0.5 text-[10px] font-bold text-[#087E78]">
+                        {caseId}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-[11px] text-[#667A78]">
                     {orbState === "listening"
                       ? l.listening
@@ -296,7 +338,7 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
                   stopSpeaking();
                   setOpen(false);
                 }}
-                className="rounded-lg p-1.5 text-[#667A78] hover:bg-white"
+                className="ct-btn-icon rounded-lg p-1.5 text-[#667A78] hover:bg-white"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />
@@ -306,9 +348,25 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
             {/* Messages */}
             <div className="flex max-h-[290px] min-h-[180px] flex-col gap-2.5 overflow-y-auto p-4 text-xs">
               {messages.length === 0 && (
-                <p className="rounded-xl bg-[#EAF4F2] p-3 text-[#17343B]">
-                  {speechSupported ? l.micHint : l.unsupported}
-                </p>
+                <div className="space-y-2.5">
+                  <p className="rounded-xl bg-[#EAF4F2] p-3 text-[#17343B]">
+                    {speechSupported ? l.micHint : l.unsupported}
+                  </p>
+                  {caseId && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {l.prompts.map((p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          onClick={() => sendMessageText(p)}
+                          className="ct-btn-pill rounded-full border border-[#E2E9E6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#087E78]"
+                        >
+                          {p}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               )}
               {messages.map((m) => (
                 <div
@@ -316,16 +374,18 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
                   className={`max-w-[90%] rounded-xl px-3 py-2.5 leading-relaxed ${
                     m.role === "user"
                       ? "self-end bg-[#087E78] text-white"
+                      : m.isError
+                      ? "self-start border border-[#F2C3BC] bg-[#FCECE9] text-[#A62B1F]"
                       : "self-start border border-[#E2E9E6] bg-[#F6F8F6] text-[#17343B]"
                   }`}
                 >
-                  <p>{m.text}</p>
+                  <p className="whitespace-pre-wrap">{m.text}</p>
                   {m.citations && m.citations.length > 0 && (
                     <p className="mt-1.5 text-[10px] font-semibold text-[#087E78]">
                       {m.citations.join(" · ")}
                     </p>
                   )}
-                  {m.role === "assistant" && (
+                  {m.role === "assistant" && !m.isError && (
                     <div className="mt-1.5 flex gap-2">
                       {orbState === "speaking" ? (
                         <button
@@ -360,10 +420,10 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
                 onClick={toggleMic}
                 disabled={!speechSupported}
                 title={speechSupported ? l.micHint : l.unsupported}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors disabled:opacity-40 ${
+                className={`ct-btn-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border disabled:opacity-40 ${
                   orbState === "listening"
                     ? "border-[#9A5B00] bg-[#FFF3DF] text-[#9A5B00]"
-                    : "border-[#E2E9E6] bg-[#F6F8F6] text-[#17343B] hover:bg-[#EAF4F2]"
+                    : "border-[#E2E9E6] bg-[#F6F8F6] text-[#17343B]"
                 }`}
                 aria-label="Toggle microphone"
               >
@@ -383,7 +443,7 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
               <button
                 type="submit"
                 disabled={orbState === "processing" || !input.trim()}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#087E78] text-white hover:bg-[#066661] disabled:opacity-50"
+                className="ct-btn-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#087E78] text-white disabled:opacity-50"
                 aria-label="Send"
               >
                 {orbState === "processing" ? (

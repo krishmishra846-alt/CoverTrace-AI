@@ -17,6 +17,65 @@
   --risk-border: #F2C3BC;
   --info-bg: #EEF3FA;
   --info-ink: #244B7A;
+
+  /* Tactile 3D Button System */
+  --ct-btn-shadow-rest: 0 3px 0 0 rgba(20, 44, 61, 0.14), 0 6px 14px -4px rgba(20, 44, 61, 0.12);
+  --ct-btn-shadow-hover: 0 5px 0 0 rgba(20, 44, 61, 0.16), 0 10px 20px -4px rgba(8, 127, 117, 0.18);
+  --ct-btn-shadow-pressed: 0 1px 0 0 rgba(20, 44, 61, 0.18), 0 2px 4px -2px rgba(20, 44, 61, 0.12);
+  --ct-btn-primary-rest: 0 3px 0 0 #055853, 0 6px 14px -4px rgba(8, 127, 117, 0.35);
+  --ct-btn-primary-hover: 0 5px 0 0 #055853, 0 10px 22px -4px rgba(8, 127, 117, 0.42);
+  --ct-btn-primary-pressed: 0 1px 0 0 #055853, 0 2px 4px -2px rgba(8, 127, 117, 0.3);
+}
+
+/* Tactile 3D buttons across the application */
+.ct-btn-primary,
+.ct-btn-secondary,
+.ct-btn-destructive,
+.ct-btn-icon,
+.ct-btn-pill {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+  will-change: transform;
+}
+
+.ct-btn-primary {
+  box-shadow: var(--ct-btn-primary-rest), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.ct-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--ct-btn-primary-hover), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.ct-btn-primary:active:not(:disabled) {
+  transform: translateY(1.5px) scale(0.99);
+  box-shadow: var(--ct-btn-primary-pressed);
+}
+
+.ct-btn-secondary,
+.ct-btn-icon,
+.ct-btn-pill {
+  box-shadow: var(--ct-btn-shadow-rest), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.ct-btn-secondary:hover:not(:disabled),
+.ct-btn-icon:hover:not(:disabled),
+.ct-btn-pill:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--ct-btn-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.ct-btn-secondary:active:not(:disabled),
+.ct-btn-icon:active:not(:disabled),
+.ct-btn-pill:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: var(--ct-btn-shadow-pressed);
+}
+
+/* Subtle dimensional elevation for all ordinary buttons & links styled as buttons */
+button:not(:disabled),
+a[class*="rounded-lg"],
+a[class*="rounded-full"] {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+}
+button:not(:disabled):active,
+a[class*="rounded-lg"]:active {
+  transform: translateY(1px);
 }
 
 @theme inline {

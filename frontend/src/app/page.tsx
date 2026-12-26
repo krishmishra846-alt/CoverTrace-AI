@@ -16,11 +16,61 @@ import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { HeroScene3D } from "@/components/HeroScene3D";
 import { LandingScrollStory } from "@/components/LandingScrollStory";
+import { TalkToCoverTrace } from "@/components/TalkToCoverTrace";
 import { api } from "@/lib/api";
 import { useToast } from "@/components/ToastProvider";
 
+const WS_CARDS = {
+  en: {
+    demoBadge: "Demo Workspace",
+    demoTitle: "Try Demo Workspace",
+    demoDesc: "Explore CoverTrace with a realistic fictional insurance case. No account required.",
+    demoCta: "Explore Sample Case",
+    realBadge: "Real Workspace",
+    realTitle: "Create Your Real Workspace",
+    realDesc: "Securely manage your own insurance cases, documents and audit history.",
+    realCreate: "Create Account",
+    realSignIn: "Sign In",
+    guestBadge: "Guest Workspace",
+    guestTitle: "Continue as Guest",
+    guestDesc: "Start a temporary real case without registering. Uploaded data expires after 24 hours.",
+    guestCta: "Start Temporary Case",
+  },
+  hi: {
+    demoBadge: "डेमो कार्यक्षेत्र",
+    demoTitle: "डेमो कार्यक्षेत्र आज़माएँ",
+    demoDesc: "काल्पनिक बीमा केस के साथ CoverTrace देखें। किसी खाते की आवश्यकता नहीं।",
+    demoCta: "नमूना केस देखें",
+    realBadge: "रियल कार्यक्षेत्र",
+    realTitle: "अपना रियल कार्यक्षेत्र बनाएँ",
+    realDesc: "अपने वास्तविक बीमा केस, दस्तावेज़ और ऑडिट इतिहास को सुरक्षित रूप से प्रबंधित करें।",
+    realCreate: "खाता बनाएँ",
+    realSignIn: "साइन इन",
+    guestBadge: "गेस्ट कार्यक्षेत्र",
+    guestTitle: "गेस्ट के रूप में जारी रखें",
+    guestDesc: "पंजीकरण के बिना अस्थायी केस शुरू करें। अपलोड डेटा 24 घंटे बाद स्वतः हट जाता है।",
+    guestCta: "अस्थायी केस शुरू करें",
+  },
+  mr: {
+    demoBadge: "प्रात्यक्षिक कार्यक्षेत्र",
+    demoTitle: "प्रात्यक्षिक कार्यक्षेत्र वापरून पहा",
+    demoDesc: "काल्पनिक विमा दाव्यासह CoverTrace तपासा. खात्याची आवश्यकता नाही.",
+    demoCta: "नमुना केस पहा",
+    realBadge: "वैयक्तिक कार्यक्षेत्र",
+    realTitle: "तुमचे वैयक्तिक कार्यक्षेत्र तयार करा",
+    realDesc: "तुमच्या खऱ्या विमा केसेस, कागदपत्रे आणि ऑडिट इतिहास सुरक्षितपणे व्यवस्थापित करा.",
+    realCreate: "खाते तयार करा",
+    realSignIn: "साइन इन",
+    guestBadge: "अतिथी कार्यक्षेत्र",
+    guestTitle: "अतिथी म्हणून पुढे जा",
+    guestDesc: "नोंदणीशिवाय तात्पुरती केस सुरू करा. अपलोड केलेली माहिती २४ तासांनंतर आपोआप हटवली जाते.",
+    guestCta: "तात्पुरती केस सुरू करा",
+  },
+} as const;
+
 export default function LandingPage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const ws = WS_CARDS[lang];
   const router = useRouter();
   const { showToast } = useToast();
   const [loadingSample, setLoadingSample] = useState(false);
@@ -131,65 +181,59 @@ export default function LandingPage() {
       {/* 3-Workspace Selector (Demo / Real / Guest) */}
       <section className="mx-auto max-w-6xl px-4 pb-12 md:px-8">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="flex flex-col justify-between rounded-2xl border border-[#E2E9E6] bg-white p-6">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#E2E9E6] bg-white p-6 transition-transform hover:-translate-y-1">
             <div>
               <span className="inline-block rounded-full bg-[#EEF3FA] px-2.5 py-0.5 text-[11px] font-bold text-[#244B7A]">
-                Demo Workspace
+                {ws.demoBadge}
               </span>
-              <h3 className="mt-3 text-base font-bold text-[#17343B]">Try Demo Workspace</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#667A78]">
-                Explore CoverTrace with a realistic fictional insurance case. No account required.
-              </p>
+              <h3 className="mt-3 text-base font-bold text-[#17343B]">{ws.demoTitle}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#667A78]">{ws.demoDesc}</p>
             </div>
             <Link
               href="/demo"
-              className="mt-5 inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E2E9E6] bg-white px-4 text-sm font-semibold text-[#17343B] hover:bg-[#EAF4F2]"
+              className="ct-btn-secondary mt-5 inline-flex min-h-[42px] items-center justify-center rounded-lg border border-[#E2E9E6] bg-white px-4 text-sm font-semibold text-[#17343B]"
             >
-              Explore Sample Case
+              {ws.demoCta}
             </Link>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border-2 border-[#087E78] bg-white p-6 shadow-sm">
+          <div className="flex flex-col justify-between rounded-2xl border-2 border-[#087E78] bg-white p-6 shadow-sm transition-transform hover:-translate-y-1">
             <div>
               <span className="inline-block rounded-full bg-[#EAF4F2] px-2.5 py-0.5 text-[11px] font-bold text-[#087E78]">
-                Real Workspace
+                {ws.realBadge}
               </span>
-              <h3 className="mt-3 text-base font-bold text-[#17343B]">Create Your Real Workspace</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#667A78]">
-                Securely manage your own insurance cases, documents and audit history.
-              </p>
+              <h3 className="mt-3 text-base font-bold text-[#17343B]">{ws.realTitle}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#667A78]">{ws.realDesc}</p>
             </div>
             <div className="mt-5 flex gap-2">
               <Link
                 href="/auth/sign-up"
-                className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg bg-[#087E78] px-3 text-sm font-semibold text-white hover:bg-[#066661]"
+                className="ct-btn-primary inline-flex min-h-[42px] flex-1 items-center justify-center rounded-lg bg-[#087E78] px-3 text-sm font-semibold text-white"
               >
-                Create Account
+                {ws.realCreate}
               </Link>
               <Link
                 href="/auth/login"
-                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E2E9E6] bg-white px-4 text-sm font-semibold text-[#17343B] hover:bg-[#EAF4F2]"
+                className="ct-btn-secondary inline-flex min-h-[42px] items-center justify-center rounded-lg border border-[#E2E9E6] bg-white px-4 text-sm font-semibold text-[#17343B]"
               >
-                Sign In
+                {ws.realSignIn}
               </Link>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-[#E2E9E6] bg-white p-6">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#E2E9E6] bg-white p-6 transition-transform hover:-translate-y-1">
             <div>
               <span className="inline-block rounded-full bg-[#FFF3DF] px-2.5 py-0.5 text-[11px] font-bold text-[#9A5B00]">
-                Guest Workspace
+                {ws.guestBadge}
               </span>
-              <h3 className="mt-3 text-base font-bold text-[#17343B]">Continue as Guest</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#667A78]">
-                Start a temporary real case without registering. Uploaded data expires after 24 hours.
-              </p>
+              <h3 className="mt-3 text-base font-bold text-[#17343B]">{ws.guestTitle}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#667A78]">{ws.guestDesc}</p>
             </div>
             <Link
               href="/guest"
-              className="mt-5 inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E2E9E6] bg-white px-4 text-sm font-semibold text-[#17343B] hover:bg-[#FFF3DF]"
+              className="ct-btn-secondary mt-5 inline-flex min-h-[42px] items-center justify-center rounded-lg border border-[#E2E9E6] bg-white px-4 text-sm font-semibold text-[#17343B]"
             >
-              Start Temporary Case
+              {ws.guestCta}
             </Link>
           </div>
         </div>
@@ -253,6 +297,7 @@ export default function LandingPage() {
           <p className="shrink-0 font-semibold text-[#142C3D]">{t.landing.langNote}</p>
         </div>
       </footer>
+      <TalkToCoverTrace />
     </div>
   );
 }
