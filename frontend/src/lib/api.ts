@@ -19,12 +19,19 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   if (token && !headers.has("Authorization")) {
     headers.set("Authorization", `Bearer ${token}`);
   }
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers,
-    credentials: "include",
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      credentials: "include",
+      cache: "no-store",
+    });
+  } catch {
+    throw new Error(
+      `Cannot reach CoverTrace backend at ${API_BASE}. Please ensure the API server is running.`
+    );
+  }
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {

@@ -23,7 +23,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const showToast = useCallback(
     (message: string, variant: "success" | "error" | "info" = "success") => {
       const id = Date.now() + Math.floor(Math.random() * 1000);
-      setToasts((prev) => [...prev.slice(-3), { id, message, variant }]);
+      setToasts((prev) => {
+        // Deduplicate identical concurrent error/success toasts
+        if (prev.some((t) => t.message === message && t.variant === variant)) {
+          return prev;
+        }
+        return [...prev.slice(-2), { id, message, variant }];
+      });
       setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
       }, 3800);
