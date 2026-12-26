@@ -343,6 +343,10 @@ export interface CaseSummaryItem {
   insurer_name: string | null;
   hospital_name: string | null;
   claim_reference: string | null;
+  workspace_mode?: "demo" | "guest" | "real";
+  retention_policy?: "immediate" | "24h" | "7d" | "manual";
+  expires_at?: string | null;
+  archived_at?: string | null;
   is_sample: boolean;
   document_count: number;
   finding_count: number;

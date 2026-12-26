@@ -11,8 +11,18 @@ export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const token =
+    typeof window !== "undefined"
+      ? localStorage.getItem("covertrace_auth_token")
+      : null;
+  const headers = new Headers(init?.headers);
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
+    headers,
+    credentials: "include",
     cache: "no-store",
   });
   if (!res.ok) {
@@ -37,17 +47,44 @@ export const api = {
       runtime_mode: string;
     }>("/ready"),
 
-  listCases: () => apiFetch<CaseSummaryItem[]>("/api/cases"),
+  listCases: (mode?: "demo" | "guest" | "real") =>
+    apiFetch<CaseSummaryItem[]>(`/api/cases${mode ? `?mode=${mode}` : ""}`),
+
+  createGuestSession: () =>
+    apiFetch<{ workspace_mode: string; retention_hours: number; notice: string }>(
+      "/api/guest/session",
+      { method: "POST" }
+    ),
+
+  archiveCase: (caseId: string) =>
+    apiFetch<CaseRecord>(`/api/cases/${caseId}/archive`, { method: "POST" }),
+
+  restoreCase: (caseId: string) =>
+    apiFetch<CaseRecord>(`/api/cases/${caseId}/restore`, { method: "POST" }),
+
+  searchCases: (q: string, status?: string, mode?: string) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (status) params.set("status", status);
+    if (mode) params.set("mode", mode);
+    return apiFetch<{ query: string; count: number; results: CaseSummaryItem[] }>(
+      `/api/search?${params.toString()}`
+    );
+  },
 
   getCase: (caseId: string) => apiFetch<CaseRecord>(`/api/cases/${caseId}`),
 
   createCase: (payload: {
     title?: string;
     case_type: CaseType;
+    workspace_mode?: "guest" | "real";
     insurer_name?: string;
     hospital_name?: string;
     claim_reference?: string;
     policyholder_alias?: string;
+    retention_policy?: "immediate" | "24h" | "7d" | "manual";
+    acting_on_behalf?: boolean;
+    consent_acknowledged?: boolean;
   }) =>
     apiFetch<CaseRecord>("/api/cases", {
       method: "POST",

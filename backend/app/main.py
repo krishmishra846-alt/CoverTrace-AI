@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes_cases import router as cases_router
+from app.api.routes_workspaces import router as workspaces_router
 from app.core.config import settings
 from app.services.sample_case import load_sample_case
 
@@ -43,6 +44,7 @@ app.add_middleware(
 )
 
 app.include_router(cases_router)
+app.include_router(workspaces_router)
 
 
 @app.exception_handler(Exception)

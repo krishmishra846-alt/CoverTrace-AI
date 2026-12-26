@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { UploadCloud, FileText, X, Loader2, CheckCircle2, ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useLanguage } from "@/lib/i18n";
@@ -10,10 +10,12 @@ import { formatBytes } from "@/lib/format";
 import type { CaseType } from "@/lib/types";
 import { useToast } from "@/components/ToastProvider";
 
-export default function NewCasePage() {
+function NewCaseInner() {
   const { t } = useLanguage();
   const { showToast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const modeParam = searchParams.get("mode") === "real" ? "real" : "guest";
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [caseType, setCaseType] = useState<CaseType>("partial_settlement");
@@ -21,6 +23,11 @@ export default function NewCasePage() {
   const [insurer, setInsurer] = useState("");
   const [claimRef, setClaimRef] = useState("");
   const [policyholder, setPolicyholder] = useState("");
+  const [actingOnBehalf, setActingOnBehalf] = useState(false);
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [retentionPolicy, setRetentionPolicy] = useState<"24h" | "7d" | "manual">(
+    modeParam === "real" ? "manual" : "24h"
+  );
   const [files, setFiles] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -55,13 +62,22 @@ export default function NewCasePage() {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
+    if (actingOnBehalf && !consentChecked) {
+      setError("Please confirm policyholder consent before continuing on someone else's behalf.");
+      setSubmitting(false);
+      return;
+    }
     try {
       const created = await api.createCase({
         case_type: caseType,
+        workspace_mode: modeParam,
         hospital_name: hospital || undefined,
         insurer_name: insurer || undefined,
         claim_reference: claimRef || undefined,
         policyholder_alias: policyholder || undefined,
+        retention_policy: modeParam === "guest" ? "24h" : retentionPolicy,
+        acting_on_behalf: actingOnBehalf,
+        consent_acknowledged: consentChecked,
       });
       if (files.length > 0) {
         await api.uploadDocuments(created.case_id, files);
@@ -158,6 +174,50 @@ export default function NewCasePage() {
                 className="min-h-[42px] w-full rounded-lg border border-[#DCE5E7] bg-white px-3 text-sm text-[#142C3D] focus:border-[#087F75]"
               />
             </label>
+          </div>
+          <div className="mt-5 space-y-3 rounded-xl border border-[#E2E9E6] bg-[#F6F8F6] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-[#17343B]">
+                Mode:{" "}
+                <span className={modeParam === "real" ? "text-[#087E78]" : "text-[#9A5B00]"}>
+                  {modeParam === "real" ? "Real Workspace (Private)" : "Guest Workspace (24h Temporary)"}
+                </span>
+              </span>
+              {modeParam === "real" && (
+                <select
+                  value={retentionPolicy}
+                  onChange={(e) => setRetentionPolicy(e.target.value as "24h" | "7d" | "manual")}
+                  className="rounded-md border border-[#E2E9E6] bg-white px-2.5 py-1 text-xs font-medium"
+                >
+                  <option value="24h">Retain 24 hours</option>
+                  <option value="7d">Retain 7 days</option>
+                  <option value="manual">Retain until deleted</option>
+                </select>
+              )}
+            </div>
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[#17343B]">
+              <input
+                type="checkbox"
+                checked={actingOnBehalf}
+                onChange={(e) => setActingOnBehalf(e.target.checked)}
+                className="h-4 w-4 accent-[#087E78]"
+              />
+              <span>I am acting on behalf of another policyholder or patient</span>
+            </label>
+            {actingOnBehalf && (
+              <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-[#F2D398] bg-[#FFF3DF] p-3 text-xs text-[#17343B]">
+                <input
+                  type="checkbox"
+                  checked={consentChecked}
+                  onChange={(e) => setConsentChecked(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[#087E78]"
+                />
+                <span>
+                  I confirm that I am authorized by the policyholder or patient to upload and
+                  analyze these insurance documents for this audit.
+                </span>
+              </label>
+            )}
           </div>
         </section>
 
@@ -272,5 +332,19 @@ export default function NewCasePage() {
         </div>
       </form>
     </AppShell>
+  );
+}
+
+export default function NewCasePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F6F8F6] p-8">
+          <div className="mx-auto h-96 max-w-5xl animate-pulse rounded-xl border border-[#E2E9E6] bg-white" />
+        </div>
+      }
+    >
+      <NewCaseInner />
+    </Suspense>
   );
 }

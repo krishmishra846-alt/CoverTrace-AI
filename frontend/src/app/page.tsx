@@ -151,6 +151,73 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* 3-Workspace Selector (Demo / Real / Guest) */}
+      <section className="mx-auto max-w-6xl px-4 pb-12 md:px-8">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#E2E9E6] bg-white p-6">
+            <div>
+              <span className="inline-block rounded-full bg-[#EEF3FA] px-2.5 py-0.5 text-[11px] font-bold text-[#244B7A]">
+                Demo Workspace
+              </span>
+              <h3 className="mt-3 text-base font-bold text-[#17343B]">Try Demo Workspace</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#667A78]">
+                Explore CoverTrace with a realistic fictional insurance case. No account required.
+              </p>
+            </div>
+            <Link
+              href="/demo"
+              className="mt-5 inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E2E9E6] bg-white px-4 text-sm font-semibold text-[#17343B] hover:bg-[#EAF4F2]"
+            >
+              Explore Sample Case
+            </Link>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-2xl border-2 border-[#087E78] bg-white p-6 shadow-sm">
+            <div>
+              <span className="inline-block rounded-full bg-[#EAF4F2] px-2.5 py-0.5 text-[11px] font-bold text-[#087E78]">
+                Real Workspace
+              </span>
+              <h3 className="mt-3 text-base font-bold text-[#17343B]">Create Your Real Workspace</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#667A78]">
+                Securely manage your own insurance cases, documents and audit history.
+              </p>
+            </div>
+            <div className="mt-5 flex gap-2">
+              <Link
+                href="/auth/sign-up"
+                className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg bg-[#087E78] px-3 text-sm font-semibold text-white hover:bg-[#066661]"
+              >
+                Create Account
+              </Link>
+              <Link
+                href="/auth/login"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E2E9E6] bg-white px-4 text-sm font-semibold text-[#17343B] hover:bg-[#EAF4F2]"
+              >
+                Sign In
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-2xl border border-[#E2E9E6] bg-white p-6">
+            <div>
+              <span className="inline-block rounded-full bg-[#FFF3DF] px-2.5 py-0.5 text-[11px] font-bold text-[#9A5B00]">
+                Guest Workspace
+              </span>
+              <h3 className="mt-3 text-base font-bold text-[#17343B]">Continue as Guest</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#667A78]">
+                Start a temporary real case without registering. Uploaded data expires after 24 hours.
+              </p>
+            </div>
+            <Link
+              href="/guest"
+              className="mt-5 inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E2E9E6] bg-white px-4 text-sm font-semibold text-[#17343B] hover:bg-[#FFF3DF]"
+            >
+              Start Temporary Case
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Bento Grid: Investigate · Challenge · Communicate */}
       <section id="how-it-works" className="mx-auto max-w-6xl px-4 pb-12 md:px-8">
         <h2 className="mb-5 text-xl font-bold text-[#142C3D]">{t.landing.verbsTitle}</h2>

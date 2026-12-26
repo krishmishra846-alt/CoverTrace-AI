@@ -17,7 +17,9 @@ from app.models.schemas import (
     LanguageCode,
     PersonProfile,
     PersonRole,
+    WorkspaceMode,
 )
+from app.services.audit_rules import extract_case_facts
 from app.services.pdf_extract import classify_document, extract_pdf_pages
 
 SAMPLE_CASE_ID = "CT-2048"
@@ -49,6 +51,7 @@ def load_sample_case(run_reset: bool = False) -> CaseRecord:
         hospital_name="CityCare Multispeciality Hospital, Pune",
         claim_reference="CLM-2026-0481",
         policyholder_alias="Ananya Mishra",
+        workspace_mode=WorkspaceMode.DEMO,
         is_sample=True,
     )
 
@@ -110,5 +113,7 @@ def load_sample_case(run_reset: bool = False) -> CaseRecord:
             gender_preference=GenderPreference.PREFER_NOT_TO_SAY,
         ),
     ]
+
+    case.extracted_facts = extract_case_facts(case.documents, case.document_pages)
 
     return case_store.create(case)

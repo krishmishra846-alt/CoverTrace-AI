@@ -12,6 +12,19 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+class WorkspaceMode(str, Enum):
+    DEMO = "demo"
+    GUEST = "guest"
+    REAL = "real"
+
+
+class RetentionPolicy(str, Enum):
+    IMMEDIATE = "immediate"
+    HOURS_24 = "24h"
+    DAYS_7 = "7d"
+    MANUAL = "manual"
+
+
 class CaseType(str, Enum):
     PARTIAL_SETTLEMENT = "partial_settlement"
     CLAIM_REJECTION = "claim_rejection"
@@ -346,6 +359,15 @@ class CaseRecord(BaseModel):
     hospital_name: Optional[str] = None
     claim_reference: Optional[str] = None
     policyholder_alias: Optional[str] = None
+    workspace_mode: WorkspaceMode = WorkspaceMode.REAL
+    owner_id: Optional[str] = None
+    guest_session_hash: Optional[str] = None
+    retention_policy: RetentionPolicy = RetentionPolicy.MANUAL
+    expires_at: Optional[str] = None
+    archived_at: Optional[str] = None
+    acting_on_behalf: bool = False
+    consent_version: Optional[str] = None
+    consent_acknowledged_at: Optional[str] = None
     is_sample: bool = False
     runtime_mode: str = "pending"
     documents: List[CaseDocument] = Field(default_factory=list)
@@ -368,10 +390,19 @@ class CaseRecord(BaseModel):
 class CreateCaseRequest(BaseModel):
     title: Optional[str] = None
     case_type: CaseType = CaseType.PARTIAL_SETTLEMENT
+    workspace_mode: WorkspaceMode = WorkspaceMode.GUEST
     insurer_name: Optional[str] = None
     hospital_name: Optional[str] = None
     claim_reference: Optional[str] = None
     policyholder_alias: Optional[str] = None
+    retention_policy: RetentionPolicy = RetentionPolicy.HOURS_24
+    acting_on_behalf: bool = False
+    consent_acknowledged: bool = False
+    consent_version: Optional[str] = None
+
+
+class MigrateGuestCaseRequest(BaseModel):
+    confirmed: bool = False
 
 
 class ReviewUpdateRequest(BaseModel):
@@ -400,6 +431,10 @@ class CaseSummaryItem(BaseModel):
     insurer_name: Optional[str] = None
     hospital_name: Optional[str] = None
     claim_reference: Optional[str] = None
+    workspace_mode: WorkspaceMode = WorkspaceMode.REAL
+    retention_policy: RetentionPolicy = RetentionPolicy.MANUAL
+    expires_at: Optional[str] = None
+    archived_at: Optional[str] = None
     is_sample: bool = False
     document_count: int = 0
     finding_count: int = 0
