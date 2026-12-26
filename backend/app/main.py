@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from app.api.routes_cases import router as cases_router
 from app.api.routes_workspaces import router as workspaces_router
 from app.core.config import settings
+from app.services.rate_limiter import RateLimitExceededError
 from app.services.sample_case import load_sample_case
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -45,6 +46,26 @@ app.add_middleware(
 
 app.include_router(cases_router)
 app.include_router(workspaces_router)
+
+
+@app.exception_handler(RateLimitExceededError)
+async def rate_limit_handler(_request: Request, exc: RateLimitExceededError):
+    return JSONResponse(
+        status_code=429,
+        content={
+            "error": {
+                "code": exc.code,
+                "message": exc.message,
+                "retry_after_seconds": exc.retry_after_seconds,
+            }
+        },
+        headers={
+            "Retry-After": str(exc.retry_after_seconds),
+            "RateLimit-Limit": str(exc.limit),
+            "RateLimit-Remaining": str(exc.remaining),
+            "RateLimit-Reset": str(exc.reset_epoch),
+        },
+    )
 
 
 @app.exception_handler(Exception)

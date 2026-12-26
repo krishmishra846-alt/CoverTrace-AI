@@ -13,8 +13,10 @@ from app.services.audit_rules import (
     fmt_inr,
     reconcile_bill,
 )
+from app.services.gemini_gateway import gemini_gateway
 from app.services.pdf_extract import classify_document
 from app.services.policy_retrieval import extract_policy_sections, retrieve_policy_clauses
+from app.services.rate_limiter import RateLimitExceededError
 from app.services.red_team import challenge_findings
 from app.services.report_export import build_grievance_pack
 
@@ -207,11 +209,8 @@ def _run_with_gemini_function_calling(case: CaseRecord, tool_impls: Dict[str, Ca
         return False
 
     try:
-        from google import genai
         from google.genai import types
         from app.agents.prompts import SUPERVISOR_SYSTEM_PROMPT
-
-        client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
         declarations = [
             types.FunctionDeclaration(name=name, description=label)
@@ -233,14 +232,19 @@ def _run_with_gemini_function_calling(case: CaseRecord, tool_impls: Dict[str, Ca
         executed = set()
         step_num = 0
         start_wall = time.monotonic()
+        actor_id = case.owner_id or case.guest_session_hash or "demo"
+        max_steps = min(settings.MAX_TOOL_CALLS, settings.GEMINI_MAX_TOOL_CALLS_PER_AUDIT)
 
-        for _ in range(settings.MAX_TOOL_CALLS):
+        for _ in range(max_steps):
             if time.monotonic() - start_wall > settings.AGENT_TIMEOUT_SECONDS:
                 break
-            response = client.models.generate_content(
-                model=settings.GEMINI_MODEL,
+            response = gemini_gateway.generate_content(
+                actor_id=actor_id,
+                workspace_mode=case.workspace_mode.value,
+                case_id=case.case_id,
                 contents=contents,
                 config=config,
+                request_type="supervisor_step",
             )
             fcalls = []
             for cand in (response.candidates or []):
@@ -278,6 +282,8 @@ def _run_with_gemini_function_calling(case: CaseRecord, tool_impls: Dict[str, Ca
                 _run_tool_step(case, step_num, name, label, "gemini_function_calling", tool_impls[name])
 
         return True
+    except RateLimitExceededError:
+        raise
     except Exception:
         # Preserve partial progress and let caller use bounded deterministic fallback cleanly
         return False

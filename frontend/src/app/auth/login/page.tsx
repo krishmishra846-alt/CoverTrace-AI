@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Lock, ArrowRight } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 import { useToast } from "@/components/ToastProvider";
 
 export default function LoginPage() {
@@ -14,14 +15,44 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.includes("@") || password.length < 6) {
       showToast("Please enter a valid email and password", "error");
       return;
     }
-    // Store local dev session marker when Supabase URL is not yet connected
-    const devToken = `dev-user:${email.trim().toLowerCase()}`;
+
+    const sb = getSupabaseBrowserClient();
+    if (sb && isSupabaseConfigured()) {
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) {
+        showToast(error.message, "error");
+        return;
+      }
+      if (data.session?.access_token) {
+        localStorage.setItem("covertrace_auth_token", data.session.access_token);
+        localStorage.setItem("covertrace_user_email", email.trim().toLowerCase());
+      }
+      if (!data.user?.email_confirmed_at) {
+        router.push("/auth/verify-email");
+        return;
+      }
+      const { data: aalData } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aalData?.currentLevel === "aal2") {
+        router.push("/app");
+      } else if (aalData?.nextLevel === "aal2") {
+        router.push("/auth/mfa-challenge");
+      } else {
+        router.push("/auth/setup-mfa");
+      }
+      return;
+    }
+
+    // Local dev session marker when Supabase URL is not yet connected
+    const devToken = `dev-user:${email.trim().toLowerCase()}:aal2`;
     localStorage.setItem("covertrace_auth_token", devToken);
     localStorage.setItem("covertrace_user_email", email.trim().toLowerCase());
     showToast("Signed in to Real Workspace");

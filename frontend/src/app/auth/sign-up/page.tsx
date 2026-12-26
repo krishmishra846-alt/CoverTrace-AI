@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 import { useToast } from "@/components/ToastProvider";
 
 export default function SignUpPage() {
@@ -16,7 +17,7 @@ export default function SignUpPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password.length < 8) {
       showToast("Password must be at least 8 characters", "error");
@@ -26,7 +27,29 @@ export default function SignUpPage() {
       showToast("Passwords do not match", "error");
       return;
     }
-    const devToken = `dev-user:${email.trim().toLowerCase()}`;
+
+    const sb = getSupabaseBrowserClient();
+    if (sb && isSupabaseConfigured()) {
+      const { error } = await sb.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: { full_name: name.trim(), role },
+        },
+      });
+      if (error) {
+        showToast(error.message, "error");
+        return;
+      }
+      localStorage.setItem("covertrace_user_email", email.trim().toLowerCase());
+      localStorage.setItem("covertrace_user_name", name.trim());
+      localStorage.setItem("covertrace_user_role", role);
+      showToast("Verification email sent");
+      router.push("/auth/verify-email");
+      return;
+    }
+
+    const devToken = `dev-user:${email.trim().toLowerCase()}:aal2`;
     localStorage.setItem("covertrace_auth_token", devToken);
     localStorage.setItem("covertrace_user_email", email.trim().toLowerCase());
     localStorage.setItem("covertrace_user_name", name.trim());

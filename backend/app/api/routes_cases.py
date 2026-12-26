@@ -39,6 +39,7 @@ from app.services.pdf_extract import (
     render_page_png_bytes,
     validate_pdf_bytes,
 )
+from app.services.rate_limiter import _pseudonym, rate_limiter
 from app.services.report_export import export_grievance_pack_pdf
 from app.services.sample_case import load_sample_case
 
@@ -197,8 +198,9 @@ def delete_case(case_id: str, request: Request):
 
 
 @router.post("/cases/{case_id}/documents", response_model=List[CaseDocument])
-async def upload_documents(case_id: str, files: List[UploadFile] = File(...)):
+async def upload_documents(case_id: str, request: Request, files: List[UploadFile] = File(...)):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     if not files:
         raise HTTPException(status_code=400, detail="Please attach at least one PDF file.")
 
@@ -253,13 +255,16 @@ async def upload_documents(case_id: str, files: List[UploadFile] = File(...)):
 
 
 @router.get("/cases/{case_id}/documents", response_model=List[CaseDocument])
-def list_documents(case_id: str):
-    return _get_case_or_404(case_id).documents
+def list_documents(case_id: str, request: Request):
+    case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
+    return case.documents
 
 
 @router.get("/cases/{case_id}/documents/{document_id}/pages")
-def get_document_pages(case_id: str, document_id: str):
+def get_document_pages(case_id: str, document_id: str, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     pages = case.document_pages.get(document_id)
     if pages is None:
         raise HTTPException(status_code=404, detail="Document not found.")
@@ -267,8 +272,9 @@ def get_document_pages(case_id: str, document_id: str):
 
 
 @router.get("/cases/{case_id}/documents/{document_id}/pages/{page_number}/image")
-def get_document_page_image(case_id: str, document_id: str, page_number: int):
+def get_document_page_image(case_id: str, document_id: str, page_number: int, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     doc = next((d for d in case.documents if d.document_id == document_id), None)
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
@@ -283,8 +289,9 @@ def get_document_page_image(case_id: str, document_id: str, page_number: int):
 
 
 @router.delete("/cases/{case_id}/documents/{document_id}")
-def delete_document(case_id: str, document_id: str):
+def delete_document(case_id: str, document_id: str, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     doc = next((d for d in case.documents if d.document_id == document_id), None)
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
@@ -297,17 +304,25 @@ def delete_document(case_id: str, document_id: str):
 
 
 @router.post("/cases/{case_id}/analyze", response_model=CaseRecord)
-def analyze_case(case_id: str):
+def analyze_case(case_id: str, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     if not case.documents:
         raise HTTPException(status_code=400, detail="Please upload at least one PDF document before running the audit agent.")
-    run_audit_agent(case)
-    return case_store.save(case)
+
+    actor_key = _pseudonym(f"{case.workspace_mode.value}:{case.owner_id or case.guest_session_hash or 'demo'}")
+    rate_limiter.acquire_audit_lease(actor_key, case_id)
+    try:
+        run_audit_agent(case)
+        return case_store.save(case)
+    finally:
+        rate_limiter.release_audit_lease(actor_key, case_id)
 
 
 @router.get("/cases/{case_id}/audit")
-def get_audit(case_id: str):
+def get_audit(case_id: str, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     return {
         "case_id": case.case_id,
         "case_status": case.case_status,
@@ -324,14 +339,16 @@ def get_audit(case_id: str):
 
 
 @router.get("/cases/{case_id}/events")
-def get_events(case_id: str):
+def get_events(case_id: str, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     return {"case_id": case.case_id, "runtime_mode": case.runtime_mode, "events": case.tool_events}
 
 
 @router.post("/cases/{case_id}/review", response_model=CaseRecord)
-def save_review(case_id: str, payload: ReviewUpdateRequest):
+def save_review(case_id: str, payload: ReviewUpdateRequest, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     if payload.facts:
         updates_by_key = {item.get("field_key"): item for item in payload.facts if item.get("field_key")}
         for fact in case.extracted_facts:
@@ -359,8 +376,9 @@ def save_review(case_id: str, payload: ReviewUpdateRequest):
 
 
 @router.get("/cases/{case_id}/pack.pdf")
-def download_pack_pdf(case_id: str):
+def download_pack_pdf(case_id: str, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     if not case.findings and not case.documents:
         raise HTTPException(status_code=400, detail="No audit data available to export.")
     pdf_bytes = export_grievance_pack_pdf(case)
@@ -374,8 +392,9 @@ def download_pack_pdf(case_id: str):
 # ---- CoverTrace Connect: People & Multilingual Communication ----
 
 @router.post("/cases/{case_id}/people", response_model=PersonProfile, status_code=status.HTTP_201_CREATED)
-def add_person(case_id: str, payload: PersonCreateRequest):
+def add_person(case_id: str, payload: PersonCreateRequest, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     person = PersonProfile(case_id=case_id, **payload.model_dump())
     case.people.append(person)
     case_store.save(case)
@@ -383,13 +402,16 @@ def add_person(case_id: str, payload: PersonCreateRequest):
 
 
 @router.get("/cases/{case_id}/people", response_model=List[PersonProfile])
-def list_people(case_id: str):
-    return _get_case_or_404(case_id).people
+def list_people(case_id: str, request: Request):
+    case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
+    return case.people
 
 
 @router.patch("/cases/{case_id}/people/{person_id}", response_model=PersonProfile)
-def update_person(case_id: str, person_id: str, payload: PersonUpdateRequest):
+def update_person(case_id: str, person_id: str, payload: PersonUpdateRequest, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     person = next((p for p in case.people if p.person_id == person_id), None)
     if not person:
         raise HTTPException(status_code=404, detail="Person not found in this case.")
@@ -401,8 +423,9 @@ def update_person(case_id: str, person_id: str, payload: PersonUpdateRequest):
 
 
 @router.delete("/cases/{case_id}/people/{person_id}")
-def delete_person(case_id: str, person_id: str):
+def delete_person(case_id: str, person_id: str, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     before = len(case.people)
     case.people = [p for p in case.people if p.person_id != person_id]
     if len(case.people) == before:
@@ -413,8 +436,9 @@ def delete_person(case_id: str, person_id: str):
 
 
 @router.post("/cases/{case_id}/communications/generate", response_model=List[CommunicationDraft])
-def generate_communications(case_id: str, payload: GenerateCommunicationsRequest):
+def generate_communications(case_id: str, payload: GenerateCommunicationsRequest, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     if not case.people:
         raise HTTPException(status_code=400, detail="Add at least one person before generating communications.")
     if not case.findings and case.documents:
@@ -442,13 +466,16 @@ def generate_communications(case_id: str, payload: GenerateCommunicationsRequest
 
 
 @router.get("/cases/{case_id}/communications", response_model=List[CommunicationDraft])
-def list_communications(case_id: str):
-    return _get_case_or_404(case_id).communication_drafts
+def list_communications(case_id: str, request: Request):
+    case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
+    return case.communication_drafts
 
 
 @router.patch("/cases/{case_id}/communications/{draft_id}", response_model=CommunicationDraft)
-def update_communication(case_id: str, draft_id: str, payload: UpdateCommunicationDraftRequest):
+def update_communication(case_id: str, draft_id: str, payload: UpdateCommunicationDraftRequest, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     draft = next((d for d in case.communication_drafts if d.draft_id == draft_id), None)
     if not draft:
         raise HTTPException(status_code=404, detail="Communication draft not found.")
@@ -464,8 +491,9 @@ def update_communication(case_id: str, draft_id: str, payload: UpdateCommunicati
 
 
 @router.post("/cases/{case_id}/communications/{draft_id}/review", response_model=CommunicationDraft)
-def approve_communication(case_id: str, draft_id: str):
+def approve_communication(case_id: str, draft_id: str, request: Request):
     case = _get_case_or_404(case_id)
+    authorize_case_access(case, request)
     draft = next((d for d in case.communication_drafts if d.draft_id == draft_id), None)
     if not draft:
         raise HTTPException(status_code=404, detail="Communication draft not found.")

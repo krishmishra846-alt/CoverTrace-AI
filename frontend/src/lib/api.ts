@@ -29,7 +29,15 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     let message = `Request failed (${res.status})`;
     try {
       const data = await res.json();
-      if (data?.detail) message = String(data.detail);
+      if (data?.error?.message) {
+        message = data.error.retry_after_seconds
+          ? `${data.error.message} (Retry in ${data.error.retry_after_seconds}s)`
+          : String(data.error.message);
+      } else if (data?.detail?.error?.message) {
+        message = String(data.detail.error.message);
+      } else if (data?.detail) {
+        message = String(data.detail);
+      }
     } catch {
       // ignore json parse error
     }

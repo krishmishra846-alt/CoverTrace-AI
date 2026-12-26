@@ -25,6 +25,24 @@ class Settings:
     SUPABASE_PUBLISHABLE_KEY: str = os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip()
     SUPABASE_SECRET_KEY: str = os.getenv("SUPABASE_SECRET_KEY", "").strip()
 
+    AUTH_REQUIRE_AAL2: bool = os.getenv("AUTH_REQUIRE_AAL2", "true").lower() == "true"
+    AUTH_REQUIRE_EMAIL_VERIFIED: bool = os.getenv("AUTH_REQUIRE_EMAIL_VERIFIED", "true").lower() == "true"
+
+    REDIS_URL: str = os.getenv("REDIS_URL", "").strip()
+
+    GEMINI_USER_RPM_LIMIT: int = int(os.getenv("GEMINI_USER_RPM_LIMIT", "5"))
+    GEMINI_USER_RPD_LIMIT: int = int(os.getenv("GEMINI_USER_RPD_LIMIT", "50"))
+    GEMINI_GUEST_RPM_LIMIT: int = int(os.getenv("GEMINI_GUEST_RPM_LIMIT", "3"))
+    GEMINI_GUEST_RPD_LIMIT: int = int(os.getenv("GEMINI_GUEST_RPD_LIMIT", "15"))
+    GEMINI_DEMO_RPM_LIMIT: int = int(os.getenv("GEMINI_DEMO_RPM_LIMIT", "6"))
+    GEMINI_MAX_CONCURRENT_PER_USER: int = int(os.getenv("GEMINI_MAX_CONCURRENT_PER_USER", "2"))
+    GEMINI_MAX_CONCURRENT_PER_CASE: int = int(os.getenv("GEMINI_MAX_CONCURRENT_PER_CASE", "1"))
+    GEMINI_MAX_CONCURRENT_GLOBAL: int = int(os.getenv("GEMINI_MAX_CONCURRENT_GLOBAL", "3"))
+    GEMINI_MAX_TOOL_CALLS_PER_AUDIT: int = int(os.getenv("GEMINI_MAX_TOOL_CALLS_PER_AUDIT", "8"))
+    GEMINI_GLOBAL_RPM_LIMIT: int = int(os.getenv("GEMINI_GLOBAL_RPM_LIMIT", "30"))
+    GEMINI_GLOBAL_RPD_LIMIT: int = int(os.getenv("GEMINI_GLOBAL_RPD_LIMIT", "500"))
+    GEMINI_USER_DAILY_TOKEN_BUDGET: int = int(os.getenv("GEMINI_USER_DAILY_TOKEN_BUDGET", "100000"))
+
     CORS_ORIGINS: List[str] = [
         o.strip()
         for o in os.getenv(

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { StatusBadge } from "@/components/StatusBadge";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import { formatINR } from "@/lib/format";
 import type { CaseSummaryItem } from "@/lib/types";
@@ -42,14 +43,41 @@ export default function RealWorkspaceDashboard() {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem("covertrace_auth_token");
-    const email = localStorage.getItem("covertrace_user_email");
-    if (!token) {
-      router.replace("/auth/login");
-      return;
-    }
-    setUserEmail(email);
-    load();
+    const init = async () => {
+      const sb = getSupabaseBrowserClient();
+      if (sb && isSupabaseConfigured()) {
+        const { data: sess } = await sb.auth.getSession();
+        if (!sess.session) {
+          router.replace("/auth/login");
+          return;
+        }
+        if (!sess.session.user.email_confirmed_at) {
+          router.replace("/auth/verify-email");
+          return;
+        }
+        const { data: aalData } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aalData?.currentLevel !== "aal2") {
+          router.replace(
+            aalData?.nextLevel === "aal2" ? "/auth/mfa-challenge" : "/auth/setup-mfa"
+          );
+          return;
+        }
+        localStorage.setItem("covertrace_auth_token", sess.session.access_token);
+        setUserEmail(sess.session.user.email || null);
+        await load();
+        return;
+      }
+
+      const token = localStorage.getItem("covertrace_auth_token");
+      const email = localStorage.getItem("covertrace_user_email");
+      if (!token) {
+        router.replace("/auth/login");
+        return;
+      }
+      setUserEmail(email);
+      await load();
+    };
+    init();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
