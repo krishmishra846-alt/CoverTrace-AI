@@ -1,8 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { MailCheck, RefreshCw, ArrowRight } from "lucide-react";
+import { RefreshCw, ArrowRight } from "lucide-react";
+
+const SecurityShield3D = dynamic(
+  () => import("@/components/3d/SecurityShield3D").then((m) => m.SecurityShield3D),
+  { ssr: false }
+);
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 import { useToast } from "@/components/ToastProvider";
@@ -59,8 +65,8 @@ export default function VerifyEmailPage() {
 
       <main className="mx-auto max-w-md px-4 py-14">
         <div className="rounded-2xl border border-[#E2E9E6] bg-white p-7 text-center shadow-sm">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#EAF4F2] text-[#087E78]">
-            <MailCheck className="h-6 w-6" />
+          <div className="mx-auto mb-3 flex items-center justify-center">
+            <SecurityShield3D size={72} verified />
           </div>
           <h1 className="text-2xl font-extrabold text-[#17343B]">Verify your email</h1>
           <p className="mt-2 text-sm text-[#667A78]">
@@ -80,14 +86,14 @@ export default function VerifyEmailPage() {
               type="button"
               onClick={handleResend}
               disabled={resending}
-              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-[#E2E9E6] bg-white text-sm font-semibold text-[#17343B] hover:bg-[#EAF4F2]"
+              className="ct-btn-secondary inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-[#E2E9E6] bg-white text-sm font-semibold text-[#17343B] hover:bg-[#EAF4F2]"
             >
               <RefreshCw className={`h-4 w-4 ${resending ? "animate-spin" : ""}`} />
               <span>Resend verification email</span>
             </button>
             <Link
               href="/auth/setup-mfa"
-              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#087E78] text-sm font-semibold text-white hover:bg-[#066661]"
+              className="ct-btn-primary inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#087E78] text-sm font-semibold text-white hover:bg-[#066661]"
             >
               <span>Continue to Authenticator Setup</span>
               <ArrowRight className="h-4 w-4" />

@@ -37,7 +37,7 @@ def issue_guest_session_cookie(response: Response) -> str:
         value=raw_token,
         httponly=True,
         secure=is_prod,
-        samesite="lax",
+        samesite="none" if is_prod else "lax",
         max_age=GUEST_RETENTION_HOURS * 3600,
         path="/",
     )
