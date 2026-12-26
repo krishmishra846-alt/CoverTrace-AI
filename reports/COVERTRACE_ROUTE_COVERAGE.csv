@@ -1,0 +1,21 @@
+Route,Access type,Loads,Main interaction,API connectivity,Result
+/,Public,Yes,Workspace cards & EN/HI/MR switcher,Static + Health,PASS
+/how-it-works,Public,Yes,Visual workflow walkthrough,Static,PASS
+/demo,Public (Demo),Yes,Load/Reset synthetic CT-2048,POST /api/sample/load,PASS
+/guest,Public (Guest Cookie),Yes,Create temporary isolated case,POST /api/guest/session,PASS
+/auth/login,Public (Auth),Yes,Email/password + MFA redirect,Supabase Auth,PASS
+/auth/sign-up,Public (Auth),Yes,Register Real Workspace account,Supabase Auth,PASS
+/auth/verify-email,Auth Flow,Yes,Verification status & resend,Supabase Auth,PASS
+/auth/setup-mfa,Auth Flow (AAL1->AAL2),Yes,TOTP QR & 6-digit verify,Supabase MFA,PASS
+/auth/mfa-challenge,Auth Flow (AAL2),Yes,TOTP challenge verification,Supabase MFA,PASS
+/app,Protected (AAL2),Redirects to /auth/login when unauth,Real Workspace dashboard,GET /api/cases,PASS
+/app/settings,Protected (AAL2),Redirects to /auth/login when unauth,Account & retention settings,Supabase,PASS
+/app/settings/security,Protected (AAL2),Redirects to /auth/login when unauth,MFA factor management,Supabase MFA,PASS
+/workspace,Workspace Hub,Yes,Case listing & switcher,GET /api/cases,PASS
+/workspace/new,Workspace Intake,Yes,New case creation form,POST /api/cases,PASS
+/workspace/[caseId],Case Redirect,Yes,Routes to case documents/audit,GET /api/cases/{id},PASS
+/workspace/[caseId]/documents,Case Workspace,Yes,Review 4 PDFs + edit facts + Run Audit (with 1-1.5 min disclaimer),GET/POST /api/cases/{id}/documents & analyze,PASS
+/workspace/[caseId]/audit,Case Workspace,Yes,9-Tool timeline + KPIs + Re-run audit (with 1-1.5 min disclaimer),GET /api/cases/{id}/audit,PASS
+/workspace/[caseId]/evidence,Case Workspace,Yes,Side-by-side PDF excerpt + citations + red-team check,GET /api/cases/{id}/documents/{doc}/pages,PASS
+/workspace/[caseId]/grievance,Case Workspace,Yes,Editable grievance draft + PDF/JSON export,GET /api/cases/{id}/pack.pdf & export.json,PASS
+/workspace/[caseId]/connect,Case Workspace,Yes,Multilingual EN/HI/MR family updates,GET/POST /api/cases/{id}/communications,PASS

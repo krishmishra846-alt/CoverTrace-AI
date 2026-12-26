@@ -227,32 +227,37 @@ export default function DocumentsReviewPage() {
                 )}
                 <span>{t.documents.addMore}</span>
               </button>
-              <button
-                type="button"
-                onClick={handleRunAudit}
-                disabled={analyzing || caseData.documents.length === 0}
-                className="relative inline-flex min-h-[42px] items-center gap-2 overflow-hidden rounded-lg bg-[#087E78] px-5 text-sm font-semibold text-white transition-all hover:bg-[#066661] disabled:opacity-70"
-              >
-                {analyzing && (
-                  <motion.span
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 1.6, ease: "easeInOut" }}
-                    style={{ transformOrigin: "left" }}
-                    className="absolute inset-0 bg-[#05524E]"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-2">
-                  {analyzing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Play className="h-4 w-4" />
+              <div className="flex flex-col items-end gap-1">
+                <p className="text-[11px] font-medium text-[#7A5612] bg-[#FFF3DF] border border-[#F5D79E] rounded-md px-2.5 py-0.5">
+                  {t.documents.auditDurationDisclaimer}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleRunAudit}
+                  disabled={analyzing || caseData.documents.length === 0}
+                  className="relative inline-flex min-h-[42px] items-center gap-2 overflow-hidden rounded-lg bg-[#087E78] px-5 text-sm font-semibold text-white transition-all hover:bg-[#066661] disabled:opacity-70"
+                >
+                  {analyzing && (
+                    <motion.span
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 1.6, ease: "easeInOut" }}
+                      style={{ transformOrigin: "left" }}
+                      className="absolute inset-0 bg-[#05524E]"
+                    />
                   )}
-                  <span>
-                    {analyzing ? t.documents.analyzing : t.documents.runAudit}
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    {analyzing ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Play className="h-4 w-4" />
+                    )}
+                    <span>
+                      {analyzing ? t.documents.analyzing : t.documents.runAudit}
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
+              </div>
             </div>
           </div>
         </FadeSlideCard>

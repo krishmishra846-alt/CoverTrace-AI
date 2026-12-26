@@ -86,6 +86,7 @@ export interface Translations {
     title: string;
     subtitle: string;
     runAudit: string;
+    auditDurationDisclaimer: string;
     analyzing: string;
     saveFacts: string;
     saved: string;
@@ -258,6 +259,7 @@ export const DICTIONARY: Record<LanguageCode, Translations> = {
       title: "Review extracted information",
       subtitle: "Verify key facts extracted from your PDFs before running the audit agent.",
       runAudit: "Run audit agent",
+      auditDurationDisclaimer: "This process may take 1–1.5 minutes. Please be patient.",
       analyzing: "Running 9-step audit…",
       saveFacts: "Save corrections",
       saved: "Corrections saved",
@@ -442,6 +444,7 @@ export const DICTIONARY: Record<LanguageCode, Translations> = {
       title: "निकाली गई जानकारी की समीक्षा",
       subtitle: "ऑडिट एजेंट चलाने से पहले मुख्य तथ्यों की पुष्टि या सुधार करें।",
       runAudit: "ऑडिट एजेंट चलाएँ",
+      auditDurationDisclaimer: "ऑडिट प्रक्रिया में 1–1.5 मिनट लग सकते हैं। कृपया धैर्य रखें।",
       analyzing: "9-चरणीय ऑडिट चल रहा है…",
       saveFacts: "सुधार सहेजें",
       saved: "सुधार सहेजे गए",
@@ -626,6 +629,7 @@ export const DICTIONARY: Record<LanguageCode, Translations> = {
       title: "मिळालेल्या माहितीची तपासणी",
       subtitle: "ऑडिट एजंट चालवण्यापूर्वी मुख्य माहिती तपासा किंवा दुरुस्त करा.",
       runAudit: "ऑडिट एजंट चालवा",
+      auditDurationDisclaimer: "ऑडिट प्रक्रियेस 1–1.5 मिनिटे लागू शकतात. कृपया धीर धरा.",
       analyzing: "9-टप्प्यांचे ऑडिट सुरू आहे…",
       saveFacts: "दुरुस्ती जतन करा",
       saved: "दुरुस्ती जतन झाली",

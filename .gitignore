@@ -30,3 +30,11 @@ frontend/next-env.d.ts
 .DS_Store
 Thumbs.db
 *.log
+
+# Local video production & large generated media (kept local only)
+/video/
+*.mp4
+*.mov
+*.mkv
+*.blend
+reports/covertrace-final-evidence/

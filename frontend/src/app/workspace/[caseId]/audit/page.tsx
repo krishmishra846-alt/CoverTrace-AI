@@ -100,34 +100,39 @@ export default function AuditResultsPage() {
             </h1>
             <p className="mt-1 text-sm text-[#526670]">{t.audit.subtitle}</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={handleRun}
-              disabled={running}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#DCE5E7] bg-white px-4 text-sm font-semibold text-[#142C3D] hover:bg-[#EAF5F2]"
-            >
-              {running ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <RefreshCw className="h-4 w-4" />
-              )}
-              <span>{t.audit.runAgain}</span>
-            </button>
-            <Link
-              href={`/workspace/${caseId}/grievance`}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#DCE5E7] bg-white px-4 text-sm font-semibold text-[#142C3D] hover:bg-[#EAF5F2]"
-            >
-              <Scale className="h-4 w-4" />
-              <span>{t.audit.viewGrievance}</span>
-            </Link>
-            <Link
-              href={`/workspace/${caseId}/connect`}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#087F75] px-4 text-sm font-semibold text-white hover:bg-[#06665E]"
-            >
-              <Languages className="h-4 w-4" />
-              <span>{t.audit.openConnect}</span>
-            </Link>
+          <div className="flex flex-col items-end gap-1.5">
+            <p className="text-[11px] font-medium text-[#7A5612] bg-[#FFF3DF] border border-[#F5D79E] rounded-md px-2.5 py-0.5">
+              {t.documents.auditDurationDisclaimer}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleRun}
+                disabled={running}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#DCE5E7] bg-white px-4 text-sm font-semibold text-[#142C3D] hover:bg-[#EAF5F2]"
+              >
+                {running ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-4 w-4" />
+                )}
+                <span>{t.audit.runAgain}</span>
+              </button>
+              <Link
+                href={`/workspace/${caseId}/grievance`}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#DCE5E7] bg-white px-4 text-sm font-semibold text-[#142C3D] hover:bg-[#EAF5F2]"
+              >
+                <Scale className="h-4 w-4" />
+                <span>{t.audit.viewGrievance}</span>
+              </Link>
+              <Link
+                href={`/workspace/${caseId}/connect`}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#087F75] px-4 text-sm font-semibold text-white hover:bg-[#06665E]"
+              >
+                <Languages className="h-4 w-4" />
+                <span>{t.audit.openConnect}</span>
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -137,15 +142,20 @@ export default function AuditResultsPage() {
             <p className="text-sm text-[#526670]">
               The audit agent has not run on this case yet.
             </p>
-            <button
-              type="button"
-              onClick={handleRun}
-              disabled={running}
-              className="mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#087F75] px-5 text-sm font-semibold text-white hover:bg-[#06665E]"
-            >
-              {running && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>{t.documents.runAudit}</span>
-            </button>
+            <p className="mt-3 inline-block rounded-md border border-[#F5D79E] bg-[#FFF3DF] px-3 py-1 text-xs font-medium text-[#7A5612]">
+              {t.documents.auditDurationDisclaimer}
+            </p>
+            <div>
+              <button
+                type="button"
+                onClick={handleRun}
+                disabled={running}
+                className="mt-3 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#087F75] px-5 text-sm font-semibold text-white hover:bg-[#06665E]"
+              >
+                {running && <Loader2 className="h-4 w-4 animate-spin" />}
+                <span>{t.documents.runAudit}</span>
+              </button>
+            </div>
           </div>
         )}
 

@@ -1,0 +1,11 @@
+ID,Route,Control,Expected action,Actual result,Persistence,Status
+INT-01,/,Language Switcher (EN/HI/MR),Translate all UI labels across app,Switches dictionary cleanly across all 3 languages,localStorage,PASS
+INT-02,/demo,Explore Sample Case (CT-2048),Load 4 synthetic PDFs & precomputed/live case,Loads CT-2048 with 4 docs & 5 findings,Backend Case Store,PASS
+INT-03,/workspace/CT-2048/documents,Extracted Fact Inputs + Save Corrections,Persist user edits before audit,Saves corrections via POST /review,Backend Case Store,PASS
+INT-04,/workspace/CT-2048/documents,Run Audit Agent + 1-1.5 min Disclaimer,Display patience disclaimer above button & invoke 9-tool agent,Disclaimer renders in EN/HI/MR; triggers /analyze,Backend Audit Store,PASS
+INT-05,/workspace/CT-2048/audit,Re-run Audit + 1-1.5 min Disclaimer,Display patience disclaimer & re-execute bounded audit,Disclaimer renders; triggers /analyze,Backend Audit Store,PASS
+INT-06,/workspace/CT-2048/evidence,Finding Tabs & Source Page Citations,Open cited PDF page excerpt & clause text,Displays Settlement_Letter p.1 & Policy p.2 Clause 3.1,Read-Only Evidence,PASS
+INT-07,/workspace/CT-2048/grievance,Editable Grievance Letter & Export,Edit draft text & download PDF/JSON pack,Renders editable draft & exports pack.pdf / export.json,Backend Case Store,PASS
+INT-08,/workspace/CT-2048/connect,Generate Multilingual Drafts,Generate grounded EN/HI/MR updates,Generates & saves drafts via /communications,Backend Case Store,PASS
+INT-09,/app,Unauthenticated Access Guard,Redirect unauthenticated visitor to /auth/login,Redirects cleanly to /auth/login (0 console errors),Supabase Session,PASS
+INT-10,/app,Sign Out Button,Terminate Supabase session via supabase.auth.signOut(),Fixed in e9a5ac9; clears live session & redirects,Supabase Auth,PASS
