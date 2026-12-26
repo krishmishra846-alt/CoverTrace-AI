@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: covertrace-ai-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://covertrace-ai.vercel.app,http://localhost:3000
+      - key: MAX_UPLOAD_MB
+        value: "20"
+      - key: MAX_PDF_PAGES
+        value: "60"

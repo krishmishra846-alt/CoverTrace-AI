@@ -1,0 +1,132 @@
+{
+  "case_id": "CT-2048",
+  "title": "CityCare Hospital — Partial Settlement Review",
+  "case_type": "partial_settlement",
+  "is_sample": true,
+  "patient_name": "Ananya Mishra",
+  "policyholder_name": "Ananya Mishra",
+  "family_coordinator": "Rahul Mishra",
+  "insurer_name": "Suraksha Health Assurance Ltd.",
+  "hospital_name": "CityCare Multispeciality Hospital, Pune",
+  "policy_number": "SHA-2026-IND-048291",
+  "claim_id": "CLM-2026-0481",
+  "policy_period": "01 Apr 2026 to 31 Mar 2027",
+  "policy_plan": "Silver Care Individual",
+  "sum_insured": "500000.00",
+  "admission_date": "2026-11-12",
+  "discharge_date": "2026-11-16",
+  "settlement_date": "2026-12-04",
+  "stay_days": 4,
+  "diagnosis": "Acute Bacterial Pneumonia (Community-acquired) requiring inpatient IV antibiotics and respiratory monitoring",
+  "room_category_billed": "Twin-Sharing Room",
+  "room_rate_per_day": "4500.00",
+  "policy_room_limit_per_day": "6000.00",
+  "co_payment_percent": "10",
+  "billed_amount": "184500.00",
+  "claimed_amount": "184500.00",
+  "approved_amount": "142000.00",
+  "deducted_amount": "42500.00",
+  "line_items": [
+    {
+      "line_id": "L01",
+      "date": "2026-11-12 to 2026-11-16",
+      "category": "Room & Nursing",
+      "description": "Twin-Sharing Room Charges (4 days @ INR 4,500/day)",
+      "amount": "18000.00"
+    },
+    {
+      "line_id": "L02",
+      "date": "2026-11-12",
+      "category": "ICU Monitoring",
+      "description": "High Dependency Monitoring & Respiratory Observation (Day 1)",
+      "amount": "24000.00"
+    },
+    {
+      "line_id": "L03",
+      "date": "2026-11-12 to 2026-11-16",
+      "category": "Consultation",
+      "description": "Physician & Pulmonologist Specialist Consultations",
+      "amount": "16500.00"
+    },
+    {
+      "line_id": "L04",
+      "date": "2026-11-13",
+      "category": "Diagnostics",
+      "description": "Diagnostic Lab Panel & High-Resolution Chest CT Imaging",
+      "amount": "28500.00"
+    },
+    {
+      "line_id": "L05",
+      "date": "2026-11-12 to 2026-11-16",
+      "category": "Pharmacy",
+      "description": "IV Antibiotics, Nebulisation & Inpatient Medicines",
+      "amount": "52000.00"
+    },
+    {
+      "line_id": "L06",
+      "date": "2026-11-13 to 2026-11-15",
+      "category": "Therapy",
+      "description": "Respiratory Physiotherapy & Supplemental Oxygen Support",
+      "amount": "22000.00"
+    },
+    {
+      "line_id": "L07",
+      "date": "2026-11-12 to 2026-11-16",
+      "category": "Consumables",
+      "description": "Medical & Disposable Consumables (IV sets, syringes, sterile kits)",
+      "amount": "14000.00"
+    },
+    {
+      "line_id": "L08",
+      "date": "2026-11-12",
+      "category": "Administrative",
+      "description": "Admission & Administrative Registration Fee",
+      "amount": "4500.00"
+    },
+    {
+      "line_id": "L09",
+      "date": "2026-11-14",
+      "category": "Diagnostics",
+      "description": "Repeat Blood Panel (CBC & CRP)",
+      "amount": "2500.00"
+    },
+    {
+      "line_id": "L10",
+      "date": "2026-11-14",
+      "category": "Diagnostics",
+      "description": "Repeat Blood Panel (CBC & CRP)",
+      "amount": "2500.00"
+    }
+  ],
+  "deductions": [
+    {
+      "deduction_id": "D01",
+      "label": "Room Category / Proportionate Deduction",
+      "amount": "18500.00",
+      "insurer_reason": "Room category exceeded eligible policy limit; proportionate deduction applied.",
+      "policy_clause": "Clause 3.1"
+    },
+    {
+      "deduction_id": "D02",
+      "label": "Admission & Registration Fee",
+      "amount": "4500.00",
+      "insurer_reason": "Non-payable administrative charge excluded under Clause 5.4.",
+      "policy_clause": "Clause 5.4"
+    },
+    {
+      "deduction_id": "D03",
+      "label": "10% Mandatory Co-payment",
+      "amount": "16150.00",
+      "insurer_reason": "10% co-payment applied to admissible claim base of INR 1,61,500 under Clause 4.2.",
+      "policy_clause": "Clause 4.2"
+    },
+    {
+      "deduction_id": "D04",
+      "label": "Miscellaneous / Consumables Adjustment",
+      "amount": "3350.00",
+      "insurer_reason": "Other non-admissible consumables and rounding adjustment (itemised breakup not enclosed).",
+      "policy_clause": null
+    }
+  ],
+  "note": "All names, institutions, policy identifiers, claim references, and financial amounts in this file are completely fictional synthetic data created for demonstration purposes."
+}
