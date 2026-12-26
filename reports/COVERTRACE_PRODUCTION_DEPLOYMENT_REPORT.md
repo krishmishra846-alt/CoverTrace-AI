@@ -1,81 +1,77 @@
 # CoverTrace AI — Production Deployment Report
 
 **Date:** 2026-12-26  
-**Deployment Verdict:** **PARTIALLY DEPLOYED**
+**Deployment Verdict:** **DEPLOYED WITH KNOWN LIMITATIONS**
 
 ---
 
 ## A. Executive Summary
-- **Outcome:** GitHub `main` push and **Vercel Production** frontend deployment (`https://covertrace-ai.vercel.app`) succeeded and are live from commit `259ad3073b8099c7fd00769b11588be38cedb246`.
-- **Render Backend Blocker:** Creating/deploying `covertrace-ai-backend` via the Render REST API (`POST https://api.render.com/v1/services`) returned `HTTP 403`: `"Your API key lacks required permissions. This endpoint requires at least the following scopes: services.read_write."`
-- **Action Required to Complete Full Stack:** Create the `covertrace-ai-backend` web service in the Render Dashboard from `render.yaml` (or provide a Render API key with `services.read_write` scope) and set `GEMINI_API_KEY`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY`.
+- **Outcome:** Both **Render Backend** (`https://covertrace-ai-backend.onrender.com`) and **Vercel Production Frontend** (`https://covertrace-ai.vercel.app`) are **live and verified** on the exact same GitHub `main` commit (`f205b4bea45eeacc2ec4e09f867d2d0970c5efea`).
+- **Verified Live Connectivity:** Browser requests from `https://covertrace-ai.vercel.app` to `https://covertrace-ai-backend.onrender.com` succeeded with `0` console errors, `0` page errors, `0` failed requests, valid CORS (`https://covertrace-ai.vercel.app` allowed; `https://evil.example.com` rejected), and Demo case `CT-2048` loading cleanly.
+- **Known Limitation:** Live Supabase Auth & TOTP MFA E2E remain **BLOCKED** until `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are configured in Render and Vercel.
 
 ---
 
 ## B. GitHub
 - **Repository URL:** `https://github.com/krishmishra846-alt/CoverTrace-AI.git`
 - **Branch Pushed:** `main` (tracking `origin/main`)
-- **Commit SHA:** `259ad3073b8099c7fd00769b11588be38cedb246`
-- **Commit Message:** `chore: prepare CoverTrace for production deployment` (followed by non-destructive merge of `origin/main` `LICENSE`)
-- **Push Result:** Confirmed (`2b279bd..259ad30 main -> main`)
-- **Secret Audit:** `.env` and `.env.local` are gitignored and untracked; 0 secret hits across all source, config, workflow, and doc files.
+- **Deployed Commit SHA:** `f205b4bea45eeacc2ec4e09f867d2d0970c5efea`
+- **Latest Commit Message:** `fix(backend): add PyJWT[crypto] to requirements.txt for Render production`
+- **Push Result:** Confirmed (`d13b20c..f205b4b main -> main`)
+- **Secret Audit:** `.env` and `.env.local` are gitignored and untracked; `0` secret hits across source/config/doc files.
 
 ---
 
 ## C. Render Backend
-- **Configured Blueprint (`render.yaml`):** `covertrace-ai-backend` (`runtime: python`, `rootDir: backend`, `buildCommand: pip install -r requirements.txt`, `startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT`, `healthCheckPath: /health`)
-- **Target Production URL:** `https://covertrace-ai-backend.onrender.com`
-- **Deployment Status:** **BLOCKED** (`403` — Render API key lacks `services.read_write` scope).
-- **Required Backend Environment Variables (names only):**
-  - `APP_ENV=production` (Required)
-  - `GEMINI_MODEL=gemini-3.5-flash-lite` (Required)
-  - `GEMINI_API_KEY` (Required, secret)
-  - `CORS_ORIGINS=https://covertrace-ai.vercel.app,http://localhost:3000` (Required)
-  - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (Required for Real Workspace Supabase Auth/RLS)
-  - `MAX_UPLOAD_MB=20`, `MAX_PDF_PAGES=60` (Optional/configured)
+- **Service Name:** `covertrace-ai-backend` (`srv-dcnsj0v40ujc7384cjkg`)
+- **Production URL:** `https://covertrace-ai-backend.onrender.com`
+- **Live Deploy ID:** `dep-dcnsjrvb9u1s73ea3idg` (`status: live`, commit `f205b4bea45eeacc2ec4e09f867d2d0970c5efea`)
+- **Health Check:** `GET /health` -> `200` (`{"status":"ok","service":"CoverTrace AI","version":"1.0.0"}`)
+- **Readiness Check:** `GET /ready` -> `200` (`gemini_configured: true`, `gemini_model: "gemini-3.5-flash-lite"`, `sample_pdfs_available: true`, `supabase_configured: false`)
+- **Configured Render Environment Variables (names only):**
+  - `APP_ENV`, `GEMINI_MODEL`, `GEMINI_API_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `CORS_ORIGINS`, `MAX_UPLOAD_MB`, `MAX_PDF_PAGES` (`SUPABASE_URL` not yet configured).
 
 ---
 
 ## D. Vercel Frontend
 - **Project Name:** `covertrace-ai` (`prj_NIiSS2hAobo7yPz7KzEBeR05A5uT`, team `quanta23`)
 - **Production URL:** `https://covertrace-ai.vercel.app`
-- **Deployment ID:** `dpl_E3gRuGkEiQk8JSmci8ANgZ7XxwrZ`
-- **Commit Deployed:** `259ad3073b8099c7fd00769b11588be38cedb246` (`main`)
-- **Build & Deployment Status:** `READY` (`target: production`, `aliasError: null`)
+- **Live Deployment ID:** `dpl_5Lj6TL7ewpZKs9YbPC6HAqtZhFhd` (`state: READY`, `target: production`, commit `f205b4bea45eeacc2ec4e09f867d2d0970c5efea`)
 - **Configured Vercel Environment Variables (names only):**
   - `NEXT_PUBLIC_API_URL` (`https://covertrace-ai-backend.onrender.com`, `production` + `preview`, `plain`) — Configured.
-  - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Not yet configured (needed for live Supabase Auth/MFA).
+  - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Not yet configured.
 
 ---
 
 ## E. Frontend/Backend Integration & CORS
-- `frontend/src/lib/api.ts` uses `NEXT_PUBLIC_API_URL` (`https://covertrace-ai-backend.onrender.com` in Vercel production) with `credentials: "include"`.
-- `backend/app/core/workspace_auth.py` was updated so `issue_guest_session_cookie` sets `samesite="none"` and `secure=True` when `APP_ENV == "production"` for cross-origin HTTPS Guest cookies.
-- Live frontend-to-backend connectivity & CORS verification against `https://covertrace-ai-backend.onrender.com` remain **BLOCKED** until the Render service is created.
+- **CORS Preflight (`OPTIONS /api/sample/load`):**
+  - `Origin: https://covertrace-ai.vercel.app` -> `access-control-allow-origin: https://covertrace-ai.vercel.app` (Allowed)
+  - `Origin: https://evil.example.com` -> `null` (Rejected)
+- **Demo Workspace (`/demo` on Vercel -> Render):** Loaded `CT-2048` cleanly with `0` failed requests.
+- **Guest Workspace (`/guest` on Vercel -> Render):** Loaded cleanly; production cookie uses `samesite="none"` + `secure=True`.
+- **Nonexistent Case (`GET /api/cases/NONEXISTENT-9999`):** Returned `404`.
 
 ---
 
 ## F. Production Security
-- **Secrets Audit:** No server secrets in client bundles or Git.
-- **Backend Tests (`pytest`):** `17 passed, 1 warning` prior to push (including AAL2 MFA enforcement, rate limiting, and cross-user IDOR blocking).
-- **Supabase Auth / MFA:** Live Supabase Auth remains **BLOCKED** until `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are configured on Render and Vercel.
+- No secrets in client bundles or Git.
+- `17 passed` in backend `pytest` (including AAL2 MFA enforcement, rate limiting, and cross-user IDOR blocking).
+- Live Supabase Auth/MFA remains **BLOCKED** pending `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
 ---
 
 ## G. Browser Verification (`https://covertrace-ai.vercel.app`)
 - Tested in headless Google Chrome (`1440×900`):
-  - `/` (`200`, WebGL `<canvas>` rendered, Marathi switch `mrOk: true`)
-  - `/how-it-works` (`200`, WebGL `<canvas>` rendered, Marathi switch `mrOk: true`)
-  - `/demo` (`200`), `/guest` (`200`), `/auth/login` (`200`, WebGL `<canvas>`), `/auth/sign-up` (`200`, WebGL `<canvas>`), `/app` (redirected to `/auth/login` `200`).
-  - `pageErrorsCount: 0`; `consoleErrorsCount: 4` (API calls to `https://covertrace-ai-backend.onrender.com` failing until Render backend is deployed).
+  - `pageErrorsCount: 0`, `consoleErrorsCount: 0`, `failedRequests: []`
+  - `/`, `/how-it-works` (with live WebGL `<canvas>` and Marathi switching), `/demo` (`CT-2048` loaded), `/guest`, `/auth/login`, `/auth/sign-up`, `/app` -> `/auth/login`.
 
 ---
 
 ## H. Issues & Corrections
-1. **Cross-Origin Guest Cookie in Production:** Fixed `samesite="lax"` -> `samesite="none" if is_prod else "lax"` in `backend/app/core/workspace_auth.py` so Guest session cookies work between `*.vercel.app` and `*.onrender.com`. Verified via `17 passed` `pytest`.
+1. **Cross-Origin Guest Cookie (`workspace_auth.py`):** Changed `samesite="lax"` to `samesite="none" if is_prod else "lax"` with `secure=is_prod`.
+2. **Missing Render Dependency (`backend/requirements.txt`):** Initial Render deploy (`dep-dcnsj1740ujc7384ck8g`) failed with `ModuleNotFoundError: No module named 'jwt'`. Added `PyJWT[crypto]>=2.9.0`, pushed `f205b4b`, and verified `dep-dcnsjrvb9u1s73ea3idg` reached `live`.
 
 ---
 
 ## I. Remaining Limitations
-1. **Render Backend Creation (`403 services.read_write`):** Deploy `render.yaml` (`covertrace-ai-backend`) via Render Dashboard Blueprint or an API key with `services.read_write` scope.
-2. **Live Supabase Auth/MFA:** Configure `SUPABASE_URL` (Render) and `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Vercel), then redeploy.
+1. Configure `SUPABASE_URL` (Render) and `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Vercel) and redeploy to enable live Supabase Auth & TOTP MFA.
