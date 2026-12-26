@@ -15,6 +15,7 @@ from app.core.workspace_auth import authorize_case_access
 from app.models.schemas import LanguageCode
 from app.services.chat_context_builder import build_trusted_chat_context
 from app.services.gemini_gateway import gemini_gateway
+from app.services.rate_limiter import RateLimitExceededError
 
 router = APIRouter(prefix="/api", tags=["assistant"])
 
@@ -148,7 +149,7 @@ def _run_gemini_chat(
         answer_text = (getattr(resp, "text", None) or "").strip()
         if not answer_text:
             raise RuntimeError("Empty model response")
-    except HTTPException:
+    except (HTTPException, RateLimitExceededError):
         raise
     except Exception as exc:
         raise HTTPException(
