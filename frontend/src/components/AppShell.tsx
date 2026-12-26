@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { TalkToCoverTrace } from "./TalkToCoverTrace";
 
 interface AppShellProps {
   caseId?: string;
@@ -191,6 +192,7 @@ export function AppShell({ caseId, caseTitle, children }: AppShellProps) {
           })}
         </nav>
       </div>
+      <TalkToCoverTrace caseId={caseId} />
     </div>
   );
 }

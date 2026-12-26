@@ -17,6 +17,7 @@ import {
   Languages,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { AgentGraph } from "@/components/AgentGraph";
 import { StatusBadge } from "@/components/StatusBadge";
 import { NumberOdometer } from "@/components/MotionPrimitives";
 import { useLanguage } from "@/lib/i18n";
@@ -180,6 +181,11 @@ export default function AuditResultsPage() {
               </p>
             </div>
           </div>
+        )}
+
+        {/* 9-Node Live Agent Visualization */}
+        {caseData.tool_events.length > 0 && (
+          <AgentGraph events={caseData.tool_events} />
         )}
 
         {/* Collapsible Real Agent Execution Timeline */}

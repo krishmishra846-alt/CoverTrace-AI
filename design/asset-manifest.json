@@ -1,0 +1,38 @@
+{
+  "hardware_inspection": {
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "driver_version": "617.42",
+    "vram_total_mib": 6144,
+    "vram_free_mib": 6001,
+    "disk_free_gb": 113,
+    "blender_installed": false,
+    "comfyui_installed": false,
+    "rendering_strategy": "GPU-accelerated CSS 3D perspective + SVG + Framer Motion (lightweight, zero-WebGL-crash fallback, 60 FPS on desktop and mobile)"
+  },
+  "assets": [
+    {
+      "name": "HeroScene3D",
+      "purpose": "Interactive layered 3D document stack with mouse parallax and floating orbs on landing hero",
+      "format": "React + CSS 3D + Framer Motion",
+      "component": "frontend/src/components/HeroScene3D.tsx"
+    },
+    {
+      "name": "LandingScrollStory",
+      "purpose": "5-part cinematic scroll story (Problem, Investigate, Challenge, Communicate, Human Control)",
+      "format": "React + Framer Motion whileInView + SVG",
+      "component": "frontend/src/components/LandingScrollStory.tsx"
+    },
+    {
+      "name": "AgentGraph",
+      "purpose": "Central CoverTrace AI emblem surrounded by 9 live tool nodes driven by real backend ToolEvents",
+      "format": "React + Animated SVG + Framer Motion",
+      "component": "frontend/src/components/AgentGraph.tsx"
+    },
+    {
+      "name": "TalkToCoverTrace",
+      "purpose": "Floating voice companion orb with Web Speech API STT/TTS (en-IN, hi-IN, mr-IN) and text fallback",
+      "format": "React + SVG/CSS Pulse + Framer Motion",
+      "component": "frontend/src/components/TalkToCoverTrace.tsx"
+    }
+  ]
+}

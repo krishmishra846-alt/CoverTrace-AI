@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.routes_assistant import router as assistant_router
 from app.api.routes_cases import router as cases_router
 from app.api.routes_workspaces import router as workspaces_router
 from app.core.config import settings
@@ -46,6 +47,7 @@ app.add_middleware(
 
 app.include_router(cases_router)
 app.include_router(workspaces_router)
+app.include_router(assistant_router)
 
 
 @app.exception_handler(RateLimitExceededError)

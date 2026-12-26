@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { HeroScene3D } from "@/components/HeroScene3D";
+import { LandingScrollStory } from "@/components/LandingScrollStory";
 import { api } from "@/lib/api";
 import { useToast } from "@/components/ToastProvider";
 
@@ -119,34 +121,9 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right Card: 3-Step Summary */}
-          <div className="rounded-2xl border border-[#DCE5E7] bg-white p-6 lg:col-span-5">
-            <div className="mb-5 flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#142C3D]">{t.landing.stepsTitle}</h2>
-              <span className="rounded-full bg-[#EAF5F2] px-2.5 py-1 text-xs font-bold text-[#087F75]">
-                {t.landing.stepBadge}
-              </span>
-            </div>
-            <div className="space-y-3">
-              {[
-                { num: "01", title: t.landing.s1Title, desc: t.landing.s1Desc },
-                { num: "02", title: t.landing.s2Title, desc: t.landing.s2Desc },
-                { num: "03", title: t.landing.s3Title, desc: t.landing.s3Desc },
-              ].map((step) => (
-                <div
-                  key={step.num}
-                  className="flex items-start gap-3.5 rounded-xl border border-[#DCE5E7] bg-[#F5F8F8] p-4"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF5F2] text-xs font-extrabold text-[#087F75]">
-                    {step.num}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-[#142C3D]">{step.title}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#526670]">{step.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          {/* Right Column: Interactive 3D CoverTrace Document Stack */}
+          <div className="lg:col-span-5">
+            <HeroScene3D />
           </div>
         </div>
       </section>
@@ -217,6 +194,9 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Cinematic 5-Part Scroll Story */}
+      <LandingScrollStory />
 
       {/* Bento Grid: Investigate · Challenge · Communicate */}
       <section id="how-it-works" className="mx-auto max-w-6xl px-4 pb-12 md:px-8">
