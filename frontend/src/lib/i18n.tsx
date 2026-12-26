@@ -742,7 +742,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem("covertrace_lang") as LanguageCode | null;
+      const saved = (localStorage.getItem("covertrace_lang") || sessionStorage.getItem("covertrace_lang")) as LanguageCode | null;
       if (saved === "en" || saved === "hi" || saved === "mr") {
         setLangState(saved);
       }
@@ -760,6 +760,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const setLang = (next: LanguageCode) => {
     setLangState(next);
     try {
+      localStorage.setItem("covertrace_lang", next);
       sessionStorage.setItem("covertrace_lang", next);
     } catch {
       // ignore

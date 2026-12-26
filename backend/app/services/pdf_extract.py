@@ -157,6 +157,8 @@ def classify_document(doc: CaseDocument, pages: List[DocumentPage]) -> Dict[str,
         "doc_type": best_type,
         "confidence": confidence,
         "rationale": rationale,
+        "indicators": [h.replace(" ", "_") for h in best_hits[:4]],
+        "indicator_count": len(best_hits),
         "warnings": warnings,
     }
 

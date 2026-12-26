@@ -69,6 +69,8 @@ def _make_tool_impls(case: CaseRecord) -> Dict[str, Callable[[], Dict[str, Any]]
             doc.doc_type = info["doc_type"]
             doc.classification_confidence = info["confidence"]
             doc.classification_rationale = str(info["rationale"])
+            doc.classification_indicators = list(info.get("indicators", []))
+            doc.classification_indicator_count = int(info.get("indicator_count", 0))
             classified += 1
         return {
             "summary": f"Classified {classified} document(s) with page-level text preserved.",

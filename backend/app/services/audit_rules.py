@@ -62,21 +62,28 @@ def fmt_inr(val: Optional[Decimal | str]) -> str:
 
 
 def _find_line_value(text: str, labels: List[str]) -> Optional[Tuple[str, str]]:
-    """Find label followed by value on same or next line."""
+    """Find exact table/form label followed by value on same or next line.
+    Avoids matching brand headers or '|' separated subtitle banners.
+    """
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    for i, ln in enumerate(lines):
-        ln_l = ln.lower()
-        for label in labels:
-            if label.lower() in ln_l:
-                # Same line after label / colon
-                after = re.split(re.escape(label), ln, flags=re.IGNORECASE)[-1].strip(" :|-—\t")
-                if after and len(after) > 1 and after.lower() != "none":
-                    return after, ln
-                # Next line
+    for label in labels:
+        lbl_l = label.lower()
+        # Pass 1: exact standalone label line (e.g. ReportLab table cells)
+        for i, ln in enumerate(lines):
+            if ln.lower().rstrip(":") == lbl_l:
                 if i + 1 < len(lines):
                     nxt = lines[i + 1].strip()
-                    if nxt and len(nxt) < 160:
-                        return nxt, f"{ln} {nxt}"
+                    if nxt and "SYNTHETIC DEMONSTRATION" not in nxt.upper() and len(nxt) < 160:
+                        return nxt, f"{ln}: {nxt}"
+        # Pass 2: label prefix at start of line (e.g. "Policy No.: SHA-2026-...")
+        for i, ln in enumerate(lines):
+            if "SYNTHETIC DEMONSTRATION" in ln.upper():
+                continue
+            if re.match(rf"^{re.escape(label)}\s*[:\-–—]", ln, flags=re.IGNORECASE):
+                after = re.split(r"[:\-–—]", ln, maxsplit=1)[-1].strip()
+                after = after.split("|")[0].strip()
+                if after and len(after) > 1 and after.lower() != "none":
+                    return after, ln
     return None
 
 

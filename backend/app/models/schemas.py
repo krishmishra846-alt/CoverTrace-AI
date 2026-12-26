@@ -128,6 +128,8 @@ class CaseDocument(BaseModel):
     page_count: int = 0
     doc_type: DocumentType = DocumentType.UNKNOWN
     classification_rationale: str = ""
+    classification_indicators: List[str] = Field(default_factory=list)
+    classification_indicator_count: int = 0
     classification_confidence: ConfidenceLevel = ConfidenceLevel.LOW
     extraction_status: str = "extracted"
     warnings: List[str] = Field(default_factory=list)

@@ -97,6 +97,8 @@ export interface CaseDocument {
   page_count: number;
   doc_type: DocumentType;
   classification_rationale: string;
+  classification_indicators?: string[];
+  classification_indicator_count?: number;
   classification_confidence: ConfidenceLevel;
   extraction_status: string;
   warnings: string[];

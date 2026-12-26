@@ -150,6 +150,8 @@ async def upload_documents(case_id: str, files: List[UploadFile] = File(...)):
         doc_record.doc_type = cls_info["doc_type"]
         doc_record.classification_confidence = cls_info["confidence"]
         doc_record.classification_rationale = str(cls_info["rationale"])
+        doc_record.classification_indicators = list(cls_info.get("indicators", []))
+        doc_record.classification_indicator_count = int(cls_info.get("indicator_count", 0))
         doc_record.warnings.extend(list(cls_info["warnings"]))
 
         case.documents.append(doc_record)

@@ -18,7 +18,9 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
+import { NumberOdometer } from "@/components/MotionPrimitives";
 import { useLanguage } from "@/lib/i18n";
+import { getExtra } from "@/lib/domain-i18n";
 import { api } from "@/lib/api";
 import { formatDuration, formatINR } from "@/lib/format";
 import type { CaseRecord } from "@/lib/types";
@@ -26,7 +28,7 @@ import { useToast } from "@/components/ToastProvider";
 
 export default function AuditResultsPage() {
   const { caseId } = useParams<{ caseId: string }>();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const { showToast } = useToast();
 
   const [caseData, setCaseData] = useState<CaseRecord | null>(null);
@@ -149,16 +151,16 @@ export default function AuditResultsPage() {
         {/* Financial Bento KPIs */}
         {fin && (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-xl border border-[#DCE5E7] bg-white p-4">
-              <p className="text-xs font-semibold text-[#526670]">{t.audit.billed}</p>
-              <p className="mt-1.5 text-2xl font-extrabold text-[#142C3D]">
-                {formatINR(fin.billed_amount)}
+            <div className="rounded-xl border border-[#E2E9E6] bg-white p-4">
+              <p className="text-xs font-semibold text-[#667A78]">{t.audit.billed}</p>
+              <p className="mt-1.5 text-2xl font-extrabold text-[#17343B]">
+                <NumberOdometer value={formatINR(fin.billed_amount)} />
               </p>
             </div>
-            <div className="rounded-xl border border-[#DCE5E7] bg-white p-4">
-              <p className="text-xs font-semibold text-[#526670]">{t.audit.approved}</p>
-              <p className="mt-1.5 text-2xl font-extrabold text-[#142C3D]">
-                {formatINR(fin.approved_amount)}
+            <div className="rounded-xl border border-[#E2E9E6] bg-white p-4">
+              <p className="text-xs font-semibold text-[#667A78]">{t.audit.approved}</p>
+              <p className="mt-1.5 text-2xl font-extrabold text-[#17343B]">
+                <NumberOdometer value={formatINR(fin.approved_amount)} />
               </p>
             </div>
             <div className="rounded-xl border border-[#F2D398] bg-[#FFF3DF] p-4">
@@ -166,15 +168,15 @@ export default function AuditResultsPage() {
                 {t.audit.differenceToExplain}
               </p>
               <p className="mt-1.5 text-2xl font-extrabold text-[#9A5B00]">
-                {formatINR(fin.total_difference)}
+                <NumberOdometer value={formatINR(fin.total_difference)} />
               </p>
             </div>
-            <div className="rounded-xl border border-[#DCE5E7] bg-white p-4">
-              <p className="text-xs font-semibold text-[#526670]">
+            <div className="rounded-xl border border-[#E2E9E6] bg-white p-4">
+              <p className="text-xs font-semibold text-[#667A78]">
                 {t.audit.findingsToReview}
               </p>
-              <p className="mt-1.5 text-2xl font-extrabold text-[#142C3D]">
-                {String(caseData.findings.length).padStart(2, "0")}
+              <p className="mt-1.5 text-2xl font-extrabold text-[#17343B]">
+                <NumberOdometer value={String(caseData.findings.length).padStart(2, "0")} />
               </p>
             </div>
           </div>
@@ -316,8 +318,8 @@ export default function AuditResultsPage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-bold text-[#142C3D]">{ch.label}</p>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#087F75]">
-                        {ch.classification.replace(/_/g, " ")}
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#087E78]">
+                        {getExtra(lang, `check_${ch.classification}`)}
                       </span>
                     </div>
                     <p className="mt-1 font-mono text-[11px] text-[#142C3D]">{ch.formula}</p>

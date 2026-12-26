@@ -1,7 +1,9 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useState } from "react";
-import { CheckCircle2, AlertCircle, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertCircle, X } from "lucide-react";
+import { AnimatedCheckmark } from "./MotionPrimitives";
 
 interface ToastItem {
   id: number;
@@ -21,10 +23,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const showToast = useCallback(
     (message: string, variant: "success" | "error" | "info" = "success") => {
       const id = Date.now() + Math.floor(Math.random() * 1000);
-      setToasts((prev) => [...prev, { id, message, variant }]);
+      setToasts((prev) => [...prev.slice(-3), { id, message, variant }]);
       setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 3600);
+      }, 3800);
     },
     []
   );
@@ -36,31 +38,38 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         aria-live="polite"
         className="fixed bottom-20 right-4 z-50 flex flex-col gap-2 md:bottom-5"
       >
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`animate-fade-lift flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-md ${
-              toast.variant === "error"
-                ? "border-[#F2C3BC] bg-[#FCECE9] text-[#A62B1F]"
-                : "border-[#BFE0D7] bg-white text-[#142C3D]"
-            }`}
-          >
-            {toast.variant === "error" ? (
-              <AlertCircle className="h-4 w-4 shrink-0 text-[#A62B1F]" />
-            ) : (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#087F75]" />
-            )}
-            <span>{toast.message}</span>
-            <button
-              type="button"
-              onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-              className="ml-1 rounded p-0.5 text-[#526670] hover:bg-[#F5F8F8]"
-              aria-label="Dismiss"
+        <AnimatePresence mode="popLayout">
+          {toasts.map((toast, idx) => (
+            <motion.div
+              key={toast.id}
+              layout
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 - (toasts.length - 1 - idx) * 0.02 }}
+              exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${
+                toast.variant === "error"
+                  ? "border-[#F2C3BC] bg-[#FCECE9] text-[#A62B1F]"
+                  : "border-[#E2E9E6] bg-white text-[#17343B]"
+              }`}
             >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        ))}
+              {toast.variant === "error" ? (
+                <AlertCircle className="h-4 w-4 shrink-0 text-[#A62B1F]" />
+              ) : (
+                <AnimatedCheckmark className="h-4 w-4 shrink-0 text-[#087E78]" />
+              )}
+              <span>{toast.message}</span>
+              <button
+                type="button"
+                onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
+                className="ml-1 rounded p-0.5 text-[#667A78] hover:bg-[#F6F8F6]"
+                aria-label="Dismiss"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

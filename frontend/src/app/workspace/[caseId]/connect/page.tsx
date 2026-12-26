@@ -14,7 +14,9 @@ import {
   Save,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { AvatarFanOut } from "@/components/MotionPrimitives";
 import { useLanguage } from "@/lib/i18n";
+import { getExtra } from "@/lib/domain-i18n";
 import { api } from "@/lib/api";
 import { getInitials } from "@/lib/format";
 import type {
@@ -36,7 +38,7 @@ const LANG_LABEL: Record<LanguageCode, string> = {
 
 export default function ConnectPage() {
   const { caseId } = useParams<{ caseId: string }>();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const { showToast } = useToast();
 
   const [caseData, setCaseData] = useState<CaseRecord | null>(null);
@@ -369,34 +371,45 @@ export default function ConnectPage() {
           </form>
         )}
 
-        {/* People List */}
+        {/* People List with Avatar Fan-Out */}
         <section>
-          <h2 className="mb-3 text-sm font-bold text-[#142C3D]">
-            {t.connect.peopleTitle} ({caseData?.people.length || 0})
-          </h2>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-bold text-[#17343B]">
+              {t.connect.peopleTitle} ({caseData?.people.length || 0})
+            </h2>
+            {caseData && caseData.people.length > 0 && (
+              <AvatarFanOut
+                people={caseData.people.map((p) => ({
+                  id: p.person_id,
+                  name: p.display_name,
+                  language: p.preferred_language,
+                }))}
+              />
+            )}
+          </div>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {caseData?.people.map((person) => (
               <div
                 key={person.person_id}
-                className="flex items-start justify-between gap-3 rounded-xl border border-[#DCE5E7] bg-white p-4"
+                className="flex items-start justify-between gap-3 rounded-xl border border-[#E2E9E6] bg-white p-4"
               >
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAF5F2] text-xs font-extrabold text-[#087F75]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAF4F2] text-xs font-extrabold text-[#087E78]">
                     {getInitials(person.display_name)}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[#142C3D]">
+                    <p className="truncate text-sm font-bold text-[#17343B]">
                       {person.display_name}
                     </p>
-                    <p className="text-xs capitalize text-[#526670]">
-                      {person.role.replace(/_/g, " ")}
+                    <p className="text-xs text-[#667A78]">
+                      {getExtra(lang, `role_${person.role}`)}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <span className="rounded-full bg-[#EEF3FA] px-2 py-0.5 text-[11px] font-semibold text-[#244B7A]">
                         {LANG_LABEL[person.preferred_language]}
                       </span>
-                      <span className="rounded-full bg-[#F5F8F8] px-2 py-0.5 text-[11px] font-medium text-[#526670]">
-                        {person.preferred_tone}
+                      <span className="rounded-full bg-[#F6F8F6] px-2 py-0.5 text-[11px] font-medium text-[#667A78]">
+                        {getExtra(lang, `tone_${person.preferred_tone}`)}
                       </span>
                     </div>
                   </div>
@@ -404,7 +417,7 @@ export default function ConnectPage() {
                 <button
                   type="button"
                   onClick={() => handleDeletePerson(person.person_id)}
-                  className="rounded p-1 text-[#526670] hover:bg-[#FCECE9] hover:text-[#A62B1F]"
+                  className="rounded p-1 text-[#667A78] hover:bg-[#FCECE9] hover:text-[#A62B1F]"
                   aria-label={`Remove ${person.display_name}`}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -443,8 +456,8 @@ export default function ConnectPage() {
                         {LANG_LABEL[d.language]}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs capitalize text-[#526670]">
-                      {d.purpose.replace(/_/g, " ")} · {d.tone}
+                    <p className="mt-1 text-xs text-[#667A78]">
+                      {getExtra(lang, `purpose_${d.purpose}`)} · {getExtra(lang, `tone_${d.tone}`)}
                     </p>
                     <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#087F75]">
                       <ShieldCheck className="h-3.5 w-3.5" />

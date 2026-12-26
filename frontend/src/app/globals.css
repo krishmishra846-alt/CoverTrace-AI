@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #142C3D;
-  --ink-muted: #526670;
-  --teal: #087F75;
-  --teal-hover: #06665E;
-  --mint: #EAF5F2;
-  --canvas: #F5F8F8;
+  --ink: #17343B;
+  --ink-muted: #667A78;
+  --teal: #087E78;
+  --teal-hover: #066661;
+  --mint: #EAF4F2;
+  --canvas: #F6F8F6;
   --surface: #FFFFFF;
-  --border: #DCE5E7;
+  --border: #E2E9E6;
   --amber-bg: #FFF3DF;
   --amber-ink: #9A5B00;
   --amber-border: #F2D398;
@@ -34,16 +34,43 @@ body {
   font-family: var(--font-plus-jakarta), var(--font-noto-devanagari), "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  line-height: 1.5;
 }
 
-/* Clear accessible keyboard focus */
+/* Generous line height for Devanagari matras & conjuncts */
+html[lang="hi"],
+html[lang="mr"] {
+  line-height: 1.6;
+}
+
 :focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
   border-radius: 6px;
 }
 
-/* Restrained motion */
+/* Playbook: Skeleton Handoff sweeping shimmer mask */
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer-surface {
+  background: linear-gradient(
+    90deg,
+    #EEF3F1 0%,
+    #F8FBFA 45%,
+    #E3ECE9 55%,
+    #EEF3F1 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @keyframes fadeLift {
   from {
     opacity: 0;
@@ -56,11 +83,12 @@ body {
 }
 
 .animate-fade-lift {
-  animation: fadeLift 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeLift 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-lift {
-    animation: none;
+  .animate-fade-lift,
+  .shimmer-surface {
+    animation: none !important;
   }
 }

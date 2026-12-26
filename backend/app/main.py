@@ -65,11 +65,13 @@ def health():
 
 @app.get("/ready")
 def ready():
+    from app.core.supabase_client import supabase_adapter
     return {
         "status": "ready",
         "version": settings.APP_VERSION,
         "gemini_configured": settings.has_gemini_key,
         "gemini_model": settings.GEMINI_MODEL,
+        "supabase_configured": supabase_adapter.configured,
         "runtime_mode": "gemini_function_calling" if settings.has_gemini_key else "deterministic_fallback",
         "sample_pdfs_available": settings.SAMPLE_PDFS_DIR.exists(),
     }
