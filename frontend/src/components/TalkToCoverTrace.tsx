@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
+
+const VoiceOrbCanvas = dynamic(
+  () => import("@/components/3d/VoiceOrbCanvas").then((m) => m.VoiceOrbCanvas),
+  { ssr: false }
+);
 import {
   Mic,
   MicOff,
@@ -284,34 +290,10 @@ export function TalkToCoverTrace({ caseId }: { caseId?: string }) {
             role="dialog"
             aria-label={l.title}
           >
-            {/* Header + Animated Voice Orb */}
+            {/* Header + Animated 3D Voice Orb */}
             <div className="flex items-center justify-between border-b border-[#E2E9E6] bg-[#F6F8F6] px-4 py-3">
               <div className="flex items-center gap-3">
-                <motion.div
-                  animate={
-                    orbState === "listening"
-                      ? { scale: [1, 1.16, 1] }
-                      : orbState === "speaking"
-                      ? { scale: [1, 1.1, 1] }
-                      : orbState === "processing"
-                      ? { rotate: 360 }
-                      : { scale: 1 }
-                  }
-                  transition={
-                    orbState === "idle" || orbState === "error"
-                      ? { duration: 0.2 }
-                      : { duration: 1.4, repeat: Infinity, ease: "easeInOut" }
-                  }
-                  className={`flex h-9 w-9 items-center justify-center rounded-full shadow-inner ${
-                    orbState === "error"
-                      ? "bg-[#A62B1F]"
-                      : orbState === "listening"
-                      ? "bg-[#9A5B00]"
-                      : "bg-gradient-to-br from-[#087E78] to-[#17343B]"
-                  }`}
-                >
-                  <span className="h-3 w-3 rounded-full bg-white/90" />
-                </motion.div>
+                <VoiceOrbCanvas state={orbState} size={40} />
                 <div>
                   <div className="flex items-center gap-1.5">
                     <p className="text-sm font-extrabold text-[#17343B]">{l.title}</p>

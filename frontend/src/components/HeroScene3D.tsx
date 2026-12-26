@@ -1,10 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { CheckCircle2, FileText, ShieldCheck, ShieldAlert } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import type { LanguageCode } from "@/lib/types";
+
+const CoverTraceHeroCanvas = dynamic(
+  () => import("@/components/3d/CoverTraceHeroCanvas").then((m) => m.CoverTraceHeroCanvas),
+  { ssr: false }
+);
 
 const HERO_3D_COPY: Record<
   LanguageCode,
@@ -75,15 +81,20 @@ export function HeroScene3D() {
   const { lang } = useLanguage();
   const c = HERO_3D_COPY[lang];
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [pointer, setPointer] = useState({ x: 0, y: 0 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
     setTilt({ x: -py * 8, y: px * 10 });
+    setPointer({ x: px, y: py });
   };
 
-  const resetTilt = () => setTilt({ x: 0, y: 0 });
+  const resetTilt = () => {
+    setTilt({ x: 0, y: 0 });
+    setPointer({ x: 0, y: 0 });
+  };
 
   return (
     <div
@@ -93,6 +104,8 @@ export function HeroScene3D() {
       style={{ perspective: 1100 }}
       aria-label={c.oneCase}
     >
+      {/* Real Three.js WebGL PBR 3D Backdrop (lazy-loaded, DPR<=1.5, auto-pauses offscreen) */}
+      <CoverTraceHeroCanvas pointerOffset={pointer} />
       {/* Ambient floating teal orbs */}
       <motion.div
         animate={{ y: [0, -10, 0] }}

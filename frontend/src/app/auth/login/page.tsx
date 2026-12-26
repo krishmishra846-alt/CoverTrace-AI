@@ -1,9 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Lock, ArrowRight } from "lucide-react";
+
+const SecurityShield3D = dynamic(
+  () => import("@/components/3d/SecurityShield3D").then((m) => m.SecurityShield3D),
+  { ssr: false }
+);
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 import { useToast } from "@/components/ToastProvider";
@@ -77,11 +83,16 @@ export default function LoginPage() {
 
       <main className="mx-auto flex max-w-md flex-col justify-center px-4 py-14">
         <div className="rounded-2xl border border-[#E2E9E6] bg-white p-7 shadow-sm">
-          <div className="mb-5 flex items-center gap-2 text-xs font-bold text-[#087E78]">
-            <Lock className="h-4 w-4" />
-            Real Workspace Authentication
+          <div className="mb-3 flex items-center justify-between gap-4">
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-xs font-bold text-[#087E78]">
+                <Lock className="h-4 w-4" />
+                Real Workspace Authentication
+              </div>
+              <h1 className="text-2xl font-extrabold text-[#17343B]">Sign in</h1>
+            </div>
+            <SecurityShield3D size={68} verified />
           </div>
-          <h1 className="text-2xl font-extrabold text-[#17343B]">Sign in</h1>
           <p className="mt-1 text-xs text-[#667A78]">
             Access your private insurance claim cases, documents, and audit history.
           </p>

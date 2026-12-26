@@ -1,8 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
+const SecurityShield3D = dynamic(
+  () => import("@/components/3d/SecurityShield3D").then((m) => m.SecurityShield3D),
+  { ssr: false }
+);
 import { ShieldCheck, KeyRound, Loader2, ArrowRight, AlertTriangle } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { OtpInput } from "@/components/OtpInput";
@@ -136,13 +142,18 @@ export default function SetupMfaPage() {
           </div>
         ) : (
           <div className="rounded-2xl border border-[#E2E9E6] bg-white p-7 shadow-sm">
-            <div className="mb-3 flex items-center gap-2 text-xs font-bold text-[#087E78]">
-              <ShieldCheck className="h-4 w-4" />
-              Mandatory Step 3 of 3 · Authenticator MFA
+            <div className="mb-3 flex items-center justify-between gap-4">
+              <div>
+                <div className="mb-2 flex items-center gap-2 text-xs font-bold text-[#087E78]">
+                  <ShieldCheck className="h-4 w-4" />
+                  Mandatory Step 3 of 3 · Authenticator MFA
+                </div>
+                <h1 className="text-2xl font-extrabold text-[#17343B]">
+                  Secure Your Real Workspace
+                </h1>
+              </div>
+              <SecurityShield3D size={72} verified={false} />
             </div>
-            <h1 className="text-2xl font-extrabold text-[#17343B]">
-              Secure Your Real Workspace
-            </h1>
             <p className="mt-1.5 text-xs leading-relaxed text-[#667A78]">
               Your insurance policies and medical documents are private. Add an authenticator app
               (Google Authenticator, Microsoft Authenticator, or 1Password) to protect your

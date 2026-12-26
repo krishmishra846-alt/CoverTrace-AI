@@ -4,6 +4,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -12,9 +13,21 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.main import app
 from app.services.audit_rules import fmt_inr, to_decimal
+from app.services.gemini_gateway import gemini_gateway
+from app.services.rate_limiter import rate_limiter
 from app.services.sample_case import load_sample_case
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def reset_security_state(monkeypatch):
+    monkeypatch.setattr(rate_limiter, "_consume_postgres", lambda *a, **kw: None)
+    rate_limiter.reset_for_tests()
+    gemini_gateway.reset_for_tests()
+    yield
+    rate_limiter.reset_for_tests()
+    gemini_gateway.reset_for_tests()
 
 
 def test_health_and_ready():
